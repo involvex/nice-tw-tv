@@ -6,6 +6,11 @@ plugins {
 
 import java.util.Properties
 
+// CI writes android/key.properties; local release builds use the same path.
+// storeFile is resolved relative to android/app/ (where upload-keystore.jks lives).
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keyPropertiesFile.exists()
+
 android {
     namespace = "tv.nice.nice_tv"
     compileSdk = flutter.compileSdkVersion
@@ -33,10 +38,7 @@ android {
         multiDexEnabled = true
     }
 
-    // CI writes android/key.properties; local release builds use the same path.
-    // storeFile is resolved relative to android/app/ (where upload-keystore.jks lives).
-    val keyPropertiesFile = rootProject.file("key.properties")
-    if (keyPropertiesFile.exists()) {
+    if (hasReleaseKeystore) {
         val props = Properties()
         keyPropertiesFile.inputStream().use { stream -> props.load(stream) }
         signingConfigs.create("release") {
@@ -49,15 +51,32 @@ android {
 
     buildTypes {
         release {
-            val releaseSigning = signingConfigs.findByName("release")
-            if (releaseSigning == null) {
-                throw GradleException(
-                    "Release signing requires android/key.properties. " +
-                        "Debug-signed release APKs are rejected by IzzyOnDroid / F-Droid.",
-                )
+            // Do not throw during configuration — Gradle evaluates release for
+            // assembleDebug / flutter run as well. Fail only when a release
+            // task is actually scheduled (see taskGraph.whenReady below).
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
             }
-            signingConfig = releaseSigning
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val buildingRelease = allTasks.any { task ->
+        val name = task.name
+        name.contains("Release") &&
+            (
+                name.startsWith("assemble") ||
+                    name.startsWith("bundle") ||
+                    name.startsWith("package") ||
+                    name.startsWith("minify")
+            )
+    }
+    if (buildingRelease && !hasReleaseKeystore) {
+        throw GradleException(
+            "Release signing requires android/key.properties. " +
+                "Debug-signed release APKs are rejected by IzzyOnDroid / F-Droid.",
+        )
     }
 }
 
