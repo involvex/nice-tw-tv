@@ -27,7 +27,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 - Search (live channels + categories), channel profiles
 - VOD shelf from popular channels' recent archives
 - Live/VOD watch via Twitch embed JS bridge or experimental native HLS
-- Android Picture-in-Picture
+- Android + iOS Picture-in-Picture (embed player)
 - Per-streamer layout profiles (chat placement, density, split ratio, player)
 - IRC chat with reconnect, badges, replies, and cheer highlighting
 - BTTV / FFZ / 7TV emotes + live 7TV set updates

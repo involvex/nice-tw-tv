@@ -8,7 +8,7 @@
 - Twitch frontpage: popular live streams + following feed with infinite scroll
 - VOD shelf from popular channels' recent archives
 - Live/VOD watch via Twitch embed JS bridge **or** experimental native HLS
-- Android Picture-in-Picture
+- Android + iOS Picture-in-Picture (embed player)
 - Per-streamer layout profiles (chat placement, density, split ratio, player)
 - IRC chat with Twitch, BetterTTV, FrankerFaceZ, and 7TV emotes
 - Live 7TV emote-set websocket updates

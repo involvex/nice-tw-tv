@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 
-/// Android Picture-in-Picture helper via platform channel.
+/// Picture-in-Picture helper via platform channel.
+///
+/// Android uses activity-level PiP. iOS drives HTML5 video inside the
+/// Twitch embed WKWebView (including the cross-origin player iframe).
 class PipService {
   static const _channel = MethodChannel('tv.nice.nice_tv/pip');
 
@@ -18,7 +21,8 @@ class PipService {
 
   /// Enables or disables automatic PiP when the user leaves the app
   /// (Home / overview). Live Watch screens should enable this; clear on
-  /// dispose. On API 31+ this also sets [setAutoEnterEnabled].
+  /// dispose. On Android API 31+ this also sets [setAutoEnterEnabled].
+  /// On iOS this posts into the embed WebView when the app resigns active.
   static Future<void> setAutoEnter(
     bool enabled, {
     int width = 16,
@@ -50,6 +54,16 @@ class PipService {
       return await _channel.invokeMethod<bool>('isInPipMode') ?? false;
     } on Object {
       return false;
+    }
+  }
+
+  /// Installs the iOS embed PiP hook on the current WKWebView.
+  /// No-op on Android / hosts that do not implement the method.
+  static Future<void> prepareEmbedPlayer() async {
+    try {
+      await _channel.invokeMethod<void>('prepareEmbedPlayer');
+    } on Object {
+      // Unsupported host / tests.
     }
   }
 }
