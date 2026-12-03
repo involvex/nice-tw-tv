@@ -28,6 +28,15 @@ accepted certificate).
 # keyAlias=...
 # keyPassword=...
 
+# Store / IzzyOnDroid (≤30 MB): omit libmpv, Twitch embed player only.
+flutter build apk --release --split-per-abi \
+  --dart-define=NICE_TV_EMBED_ONLY=true \
+  -PstoreEmbedOnly=true
+```
+
+Local full builds (native HLS / media_kit included) omit those flags:
+
+```bash
 flutter build apk --release --split-per-abi
 ```
 
@@ -39,9 +48,6 @@ build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk   # optional if ≤30 
 ```
 
 Do **not** upload the fat `app-release.apk` or x86 splits to IzzyOnDroid.
-
-If arm64 exceeds 30 MB, rebuild without `media_kit` / libmpv (embed-only store
-flavor) and keep native HLS for local builds.
 
 ### Release App Bundle (Play Store)
 

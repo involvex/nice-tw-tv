@@ -128,3 +128,6 @@ app.*.symbols
 
 # MkDocs build output
 site/
+# Cursor local state
+.cursor/
+

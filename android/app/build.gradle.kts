@@ -11,6 +11,14 @@ import java.util.Properties
 val keyPropertiesFile = rootProject.file("key.properties")
 val hasReleaseKeystore = keyPropertiesFile.exists()
 
+// IzzyOnDroid ≤30 MB: omit libmpv / media_kit native libs from store APKs.
+// Pass `-PstoreEmbedOnly=true` together with `--dart-define=NICE_TV_EMBED_ONLY=true`.
+val storeEmbedOnly =
+    (project.findProperty("storeEmbedOnly") as String?)?.equals(
+        "true",
+        ignoreCase = true,
+    ) == true
+
 android {
     namespace = "tv.nice.nice_tv"
     compileSdk = flutter.compileSdkVersion
@@ -36,6 +44,18 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+    }
+
+    packaging {
+        jniLibs {
+            if (storeEmbedOnly) {
+                excludes +=
+                    setOf(
+                        "**/libmpv.so",
+                        "**/libmediakitandroidhelper.so",
+                    )
+            }
+        }
     }
 
     if (hasReleaseKeystore) {
