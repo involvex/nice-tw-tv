@@ -538,6 +538,18 @@ String formatViewers(int count) {
   return '$count';
 }
 
+/// Single TalkBack label for a live stream card (channel, title, game, viewers).
+String streamCardSemanticsLabel(TwitchStream stream) {
+  final viewers = formatViewers(stream.viewerCount);
+  final parts = <String>[
+    stream.userName,
+    if (stream.title.isNotEmpty) stream.title,
+    if (stream.gameName.isNotEmpty) stream.gameName,
+    'Live, $viewers viewers',
+  ];
+  return parts.join('. ');
+}
+
 class StreamCard extends StatelessWidget {
   const StreamCard({super.key, required this.stream});
 
@@ -551,42 +563,45 @@ class StreamCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            final uri = Uri(
-              path: '/watch/${stream.userLogin}',
-              queryParameters: {
-                'title': stream.title,
-                'userId': stream.userId,
-                'gameId': stream.gameId,
-              },
-            );
-            context.push(uri.toString());
-          },
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: stream.sizedThumbnail(),
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      color: theme.colorScheme.surfaceContainerHigh,
+        Semantics(
+          button: true,
+          label: streamCardSemanticsLabel(stream),
+          // One announcement for the tap target — skip nested LIVE chip noise.
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () {
+              final uri = Uri(
+                path: '/watch/${stream.userLogin}',
+                queryParameters: {
+                  'title': stream.title,
+                  'userId': stream.userId,
+                  'gameId': stream.gameId,
+                },
+              );
+              context.push(uri.toString());
+            },
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: stream.sizedThumbnail(),
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => Container(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                      ),
+                      errorWidget: (_, _, _) => Container(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
-                    errorWidget: (_, _, _) => Container(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      child: const Icon(Icons.broken_image_outlined),
-                    ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    bottom: 10,
-                    child: Semantics(
-                      label: 'Live, $viewers viewers',
+                    Positioned(
+                      left: 10,
+                      bottom: 10,
                       child: _Chip(
                         color: NiceTvColors.of(context).liveBadge,
                         child: Text(
@@ -598,8 +613,8 @@ class StreamCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -618,17 +633,22 @@ class StreamCard extends StatelessWidget {
           children: [
             Flexible(
               flex: 3,
-              child: InkWell(
-                onTap: () => context.push(
-                  '/profile/${stream.userLogin}?userId=${stream.userId}',
-                ),
-                child: Text(
-                  stream.userName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+              child: Semantics(
+                button: true,
+                label: '${stream.userName} profile',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => context.push(
+                    '/profile/${stream.userLogin}?userId=${stream.userId}',
+                  ),
+                  child: Text(
+                    stream.userName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -653,6 +673,17 @@ class StreamCard extends StatelessWidget {
   }
 }
 
+/// Single TalkBack label for a clip card (channel, title, views).
+String clipCardSemanticsLabel(TwitchClip clip) {
+  final views = formatViewers(clip.viewCount);
+  final parts = <String>[
+    clip.broadcasterName,
+    if (clip.title.isNotEmpty) clip.title,
+    'Clip, $views views',
+  ];
+  return parts.join('. ');
+}
+
 class ClipCard extends StatelessWidget {
   const ClipCard({super.key, required this.clip});
 
@@ -666,60 +697,65 @@ class ClipCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            final uri = Uri(
-              path: '/clip/${clip.id}',
-              queryParameters: {
-                'title': clip.title,
-                'login': clip.broadcasterName,
-              },
-            );
-            context.push(uri.toString());
-          },
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: clip.sizedThumbnail(),
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      color: theme.colorScheme.surfaceContainerHigh,
+        Semantics(
+          button: true,
+          label: clipCardSemanticsLabel(clip),
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () {
+              final uri = Uri(
+                path: '/clip/${clip.id}',
+                queryParameters: {
+                  'title': clip.title,
+                  'login': clip.broadcasterName,
+                },
+              );
+              context.push(uri.toString());
+            },
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: clip.sizedThumbnail(),
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => Container(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                      ),
+                      errorWidget: (_, _, _) => Container(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
-                    errorWidget: (_, _, _) => Container(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      child: const Icon(Icons.broken_image_outlined),
-                    ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    bottom: 10,
-                    child: _Chip(
-                      color: Colors.black87,
-                      child: Text(
-                        'CLIP · $views',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                    Positioned(
+                      left: 10,
+                      bottom: 10,
+                      child: _Chip(
+                        color: Colors.black87,
+                        child: Text(
+                          'CLIP · $views',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Icon(
-                      Icons.play_circle_fill,
-                      color: Colors.white,
-                      size: 36,
+                    const Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Icon(
+                        Icons.play_circle_fill,
+                        color: Colors.white,
+                        size: 36,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

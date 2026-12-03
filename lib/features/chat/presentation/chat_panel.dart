@@ -282,6 +282,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                 hintText: 'Search messages',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
+                  tooltip: 'Close search',
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     _searchController.clear();
@@ -396,6 +397,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                 overflow: TextOverflow.ellipsis,
               ),
               trailing: IconButton(
+                tooltip: 'Cancel reply',
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(() => _replyingTo = null),
               ),
@@ -467,6 +469,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                   )
                 else
                   IconButton.filled(
+                    tooltip: 'Send message',
                     onPressed: canSend ? _send : null,
                     icon: const Icon(Icons.send),
                   ),
@@ -623,6 +626,27 @@ class _EmoteGrid extends StatelessWidget {
   }
 }
 
+/// Builds one screen-reader label for a chat row (author, body, reply).
+String chatMessageSemanticsLabel(
+  ChatMessage message, {
+  bool mentionHighlight = false,
+}) {
+  if (message.system) return message.message;
+
+  final parts = <String>[];
+  if (message.replyParent case final parent?) {
+    parts.add('Replying to ${parent.displayName}');
+  }
+  if (message.isCheer) {
+    parts.add('Cheer ${message.bits}');
+  }
+  parts.add('${message.displayName}: ${message.message}');
+  if (mentionHighlight) {
+    parts.add('Mentions you');
+  }
+  return parts.join('. ');
+}
+
 class ChatMessageTile extends StatelessWidget {
   const ChatMessageTile({
     super.key,
@@ -649,17 +673,26 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onReply;
   final VoidCallback? onUserTap;
 
+  /// Single TalkBack / VoiceOver label for this row (author, body, reply).
+  String get semanticsLabel => chatMessageSemanticsLabel(
+    message,
+    mentionHighlight: mentionHighlight,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     if (message.system) {
-      return Text(
-        message.message,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          fontStyle: FontStyle.italic,
-          fontFamily: chatFontFamily,
-          fontSize: fontSize - 1,
+      return Semantics(
+        label: semanticsLabel,
+        child: Text(
+          message.message,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontStyle: FontStyle.italic,
+            fontFamily: chatFontFamily,
+            fontSize: fontSize - 1,
+          ),
         ),
       );
     }
@@ -780,7 +813,14 @@ class ChatMessageTile extends StatelessWidget {
       ),
     );
 
-    if (!mentionHighlight) return tile;
+    final labeled = Semantics(
+      label: semanticsLabel,
+      // One announcement per row — skip badge/emote image noise.
+      excludeSemantics: true,
+      child: tile,
+    );
+
+    if (!mentionHighlight) return labeled;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
@@ -791,7 +831,7 @@ class ChatMessageTile extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: tile,
+        child: labeled,
       ),
     );
   }

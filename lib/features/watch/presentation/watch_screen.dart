@@ -718,27 +718,35 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
             onEvent: _onPlayerEvent,
           );
 
-    final player = AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          playerCore,
-          if (_handoffVisible)
-            PlaybackHandoffOverlay(
-              title: widget.vodId != null
-                  ? 'VOD finished'
-                  : 'Stream ended',
-              loading: _handoffLoading,
-              similarStreams: _handoffStreams,
-              nextVod: _handoffVod,
-              onDismiss: () {
-                setState(() => _handoffVisible = false);
-              },
-              onOpenStream: _openHandoffStream,
-              onOpenVod: _openHandoffVod,
-            ),
-        ],
+    final player = Semantics(
+      label: widget.vodId != null
+          ? 'VOD player for ${widget.channelLogin}'
+          : widget.clipId != null
+          ? 'Clip player for ${widget.channelLogin}'
+          : 'Live player for ${widget.channelLogin}',
+      container: true,
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            playerCore,
+            if (_handoffVisible)
+              PlaybackHandoffOverlay(
+                title: widget.vodId != null
+                    ? 'VOD finished'
+                    : 'Stream ended',
+                loading: _handoffLoading,
+                similarStreams: _handoffStreams,
+                nextVod: _handoffVod,
+                onDismiss: () {
+                  setState(() => _handoffVisible = false);
+                },
+                onOpenStream: _openHandoffStream,
+                onOpenVod: _openHandoffVod,
+              ),
+          ],
+        ),
       ),
     );
 
@@ -846,14 +854,9 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                     ),
                     icon: const Icon(Icons.person_outline),
                   ),
-                  IconButton(
-                    tooltip: settings.videoMuted ? 'Unmute' : 'Mute',
+                  WatchMuteButton(
+                    muted: settings.videoMuted,
                     onPressed: _toggleMute,
-                    icon: Icon(
-                      settings.videoMuted
-                          ? Icons.volume_off_outlined
-                          : Icons.volume_up_outlined,
-                    ),
                   ),
                   IconButton(
                     tooltip: 'Share',
@@ -1054,6 +1057,36 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                         if (showChat) Expanded(child: chat),
                       ],
                     )),
+      ),
+    );
+  }
+}
+
+/// Icon-only mute control with an explicit TalkBack / VoiceOver label.
+class WatchMuteButton extends StatelessWidget {
+  const WatchMuteButton({
+    super.key,
+    required this.muted,
+    required this.onPressed,
+  });
+
+  final bool muted;
+  final VoidCallback? onPressed;
+
+  String get semanticsLabel => muted ? 'Unmute' : 'Mute';
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: IconButton(
+        tooltip: semanticsLabel,
+        onPressed: onPressed,
+        icon: Icon(
+          muted ? Icons.volume_off_outlined : Icons.volume_up_outlined,
+        ),
       ),
     );
   }

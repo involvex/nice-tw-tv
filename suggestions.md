@@ -198,8 +198,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 ## 9. Accessibility & Quality of Life
 
 ### 9.1 Screen Reader Labels
-**Priority:** Medium
-**Rationale:** Add `Semantics` widgets to stream cards, chat messages, and buttons to improve TalkBack / VoiceOver support.
+**Status:** Implemented for 1.7 — chat rows, watch mute / player region, and home stream/clip cards expose one TalkBack label each.
 **Affected files:**
 - `lib/features/home/presentation/home_screen.dart`
 - `lib/features/chat/presentation/chat_panel.dart`
@@ -269,4 +268,4 @@ A curated set of features that can be implemented on top of the current Nice TV 
 
 ---
 
-*Last updated: 2026-11-27*
+*Last updated: 2026-12-03*
