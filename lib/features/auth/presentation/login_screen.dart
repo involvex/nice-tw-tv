@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nice_tv/core/network/webview_url_policy.dart';
 import 'package:nice_tv/core/widgets/nice_error_pane.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -37,8 +38,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (token != null) {
                 _finish(token);
               } else {
-                setState(() => _error = 'Could not read access token.');
+                setState(
+                  () => _error = 'Could not read access token (state mismatch or missing).',
+                );
               }
+              return NavigationDecision.prevent;
+            }
+            if (!WebViewUrlPolicy.isLoginNavigationAllowed(request.url)) {
               return NavigationDecision.prevent;
             }
             return NavigationDecision.navigate;
@@ -96,6 +102,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
+      // Drop the fragment from WebView history / cache so the token
+      // does not linger after navigation away.
+      await _controller.clearCache();
+      await _controller.clearLocalStorage();
       await ref.read(authControllerProvider.notifier).completeLogin(token);
     } on Object catch (e) {
       _finished = false;

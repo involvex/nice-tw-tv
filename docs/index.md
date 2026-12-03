@@ -9,7 +9,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.13%2B-blue)
 ![Dart](https://img.shields.io/badge/Dart-latest-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](../LICENSE)
 
 ## Quick Links
 

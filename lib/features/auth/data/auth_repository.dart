@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nice_tv/core/env/app_env.dart';
@@ -31,7 +33,13 @@ class AuthRepository {
   AuthSession _session = AuthSession.anonymous;
   List<StoredTwitchAccount> _inactiveAccounts = const [];
 
+  /// CSRF `state` for the in-flight implicit OAuth authorize URL.
+  String? _oauthState;
+
   AuthSession get session => _session;
+
+  /// Last issued OAuth `state` (null until [buildAuthorizeUrl] runs).
+  String? get oauthState => _oauthState;
 
   /// Parked accounts (not the active session).
   List<StoredTwitchAccount> get inactiveAccounts =>
@@ -39,7 +47,8 @@ class AuthRepository {
 
   /// Active session plus parked accounts (active first when logged in).
   List<StoredTwitchAccount> get allAccounts {
-    final active = _session.isLoggedIn &&
+    final active =
+        _session.isLoggedIn &&
             (_session.accessToken?.isNotEmpty ?? false) &&
             (_session.login?.isNotEmpty ?? false) &&
             (_session.userId?.isNotEmpty ?? false)
@@ -58,35 +67,53 @@ class AuthRepository {
 
   /// True when another account can be added (active + inactive under cap).
   bool get canAddAccount {
-    final count =
-        (_session.isLoggedIn ? 1 : 0) + _inactiveAccounts.length;
+    final count = (_session.isLoggedIn ? 1 : 0) + _inactiveAccounts.length;
     return count < TokenStorage.maxInactiveAccounts + 1;
   }
 
   String buildAuthorizeUrl() {
+    _oauthState = _newOAuthState();
     final scopes = AppEnv.oauthScopes.join(' ');
     final uri = Uri.https('id.twitch.tv', '/oauth2/authorize', {
       'client_id': AppEnv.clientId,
       'redirect_uri': AppEnv.redirectUri,
       'response_type': 'token',
       'scope': scopes,
+      'state': _oauthState!,
     });
     return uri.toString();
+  }
+
+  String _newOAuthState() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
   /// Parses `#access_token=...` from the OAuth redirect URL.
   /// Uses a regex first: WebView URLs may carry the token in the fragment
   /// (which `Uri.queryParameters` drops) or alongside an existing query.
+  /// Returns null when [state] is missing or does not match [_oauthState].
   String? extractTokenFromRedirect(String url) {
+    if (!_stateMatches(url)) return null;
     final match = RegExp('[#?&]access_token=([^&#]+)').firstMatch(url);
     final token = match?.group(1);
-    if (token != null && token.isNotEmpty) return token;
+    if (token != null && token.isNotEmpty) return Uri.decodeComponent(token);
     try {
       final uri = Uri.parse(url.replaceFirst('#', '?'));
       return uri.queryParameters['access_token'];
     } on FormatException {
       return null;
     }
+  }
+
+  bool _stateMatches(String url) {
+    final expected = _oauthState;
+    if (expected == null || expected.isEmpty) return false;
+    final match = RegExp('[#?&]state=([^&#]+)').firstMatch(url);
+    final got = match?.group(1);
+    if (got == null || got.isEmpty) return false;
+    return Uri.decodeComponent(got) == expected;
   }
 
   bool isOAuthRedirect(String url) {

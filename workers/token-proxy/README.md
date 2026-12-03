@@ -7,9 +7,11 @@ https://nice-tv-token-proxy.involvex.workers.dev
 ```
 
 Keeps the Twitch client secret off-device. The Flutter app calls this Worker to
-obtain a Helix **app** access token (client credentials). Optional FCM fan-out
-lives at `/devices` + `/eventsub` when `FCM_SERVER_KEY` and a `DEVICES` KV
-binding are configured.
+obtain a Helix **app** access token (client credentials). Responses are cached
+in the isolate until shortly before expiry.
+
+Unauthenticated `/devices` and `/eventsub` routes return `410 Gone`. Live alerts
+in the app use Twitch EventSub WebSocket + local OS notifications.
 
 ## Deploy / update
 
@@ -17,8 +19,6 @@ binding are configured.
 cd workers/token-proxy
 echo YOUR_CLIENT_ID | npx wrangler secret put TWITCH_CLIENT_ID
 echo YOUR_CLIENT_SECRET | npx wrangler secret put TWITCH_CLIENT_SECRET
-# optional:
-# echo YOUR_FCM_KEY | npx wrangler secret put FCM_SERVER_KEY
 npx wrangler deploy
 ```
 

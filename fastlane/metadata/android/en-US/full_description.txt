@@ -1,0 +1,23 @@
+Nice TV is a free and open-source Twitch client for Android.
+
+Watch live streams and VODs with the official Twitch embed player (optional experimental native HLS). Chat supports Twitch, BetterTTV, FrankerFaceZ, and 7TV emotes, with autocomplete and a tabbed emote picker.
+
+Features:
+• Frontpage popular streams and following feed
+• Search for live channels and categories
+• Channel profiles, VOD shelf, and continue watching
+• Picture-in-Picture and mini player
+• Per-streamer layout profiles (chat placement, density, player)
+• Multi-account Twitch sign-in
+• Live alerts via Twitch EventSub while the app runs (local OS notifications only)
+• Light, dark, high-contrast, and system themes
+
+Privacy:
+• No analytics, ads, or crash-reporting SDKs
+• OAuth tokens are stored with EncryptedSharedPreferences
+• App access tokens for Helix come from a token proxy so the Twitch client secret never ships in the APK
+
+Source: https://github.com/involvex/nice-tw-tv
+License: MIT (native HLS ships LGPL libmpv — see THIRD_PARTY_NOTICES.md)
+
+Nice TV is not affiliated with Twitch Interactive, Inc.

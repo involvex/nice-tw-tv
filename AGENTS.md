@@ -54,9 +54,10 @@
 - **webview_flutter** (^4.14.1) — Twitch embed player
 
 ### UI & Theming
-- **google_fonts** (^8.2.0) — Custom fonts
+- Bundled **DM Sans** (`assets/fonts/`) — no runtime Google Fonts fetch
 - **cached_network_image** (^3.4.1) — Image caching
 - **cupertino_icons** (^1.0.8) — iOS-style icons
+- **package_info_plus** / **url_launcher** — About / source link
 - **flutter_lints** (^6.0.0) — Lint rules
 
 ### Environment

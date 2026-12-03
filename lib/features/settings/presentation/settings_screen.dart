@@ -8,6 +8,7 @@ import 'package:nice_tv/features/notifications/data/muted_channels_store.dart';
 import 'package:nice_tv/features/settings/data/layout_profile.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
 import 'package:nice_tv/features/settings/data/settings_export.dart';
+import 'package:nice_tv/features/settings/presentation/about_section.dart';
 import 'package:nice_tv/features/settings/presentation/blocked_users_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -588,6 +589,8 @@ class SettingsScreen extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: 24),
+          const AboutSection(),
         ],
       ),
     );

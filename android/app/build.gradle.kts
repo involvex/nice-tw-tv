@@ -19,7 +19,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "tv.nice.nice_tv"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -34,24 +33,30 @@ android {
         multiDexEnabled = true
     }
 
+    // CI writes android/key.properties; local release builds use the same path.
+    // storeFile is resolved relative to android/app/ (where upload-keystore.jks lives).
+    val keyPropertiesFile = rootProject.file("key.properties")
+    if (keyPropertiesFile.exists()) {
+        val props = Properties()
+        keyPropertiesFile.inputStream().use { stream -> props.load(stream) }
+        signingConfigs.create("release") {
+            storeFile = file(props["storeFile"] as String)
+            storePassword = props["storePassword"] as String
+            keyAlias = props["keyAlias"] as String
+            keyPassword = props["keyPassword"] as String
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = if (file("key.properties").exists()) {
-                val props = Properties()
-                file("key.properties").inputStream().use { stream ->
-                    props.load(stream)
-                }
-                val releaseSigning = signingConfigs.findByName("release")
-                    ?: signingConfigs.create("release")
-                releaseSigning.apply {
-                    storeFile = file(props["storeFile"] as String)
-                    storePassword = props["storePassword"] as String
-                    keyAlias = props["keyAlias"] as String
-                    keyPassword = props["keyPassword"] as String
-                }
-            } else {
-                signingConfigs.getByName("debug")
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning == null) {
+                throw GradleException(
+                    "Release signing requires android/key.properties. " +
+                        "Debug-signed release APKs are rejected by IzzyOnDroid / F-Droid.",
+                )
             }
+            signingConfig = releaseSigning
         }
     }
 }
