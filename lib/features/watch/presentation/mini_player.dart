@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/features/settings/data/layout_profile.dart';
 import 'package:nice_tv/features/watch/data/mini_player_player_provider.dart';
 import 'package:nice_tv/features/watch/data/player_overlay_controller.dart';
@@ -24,6 +25,7 @@ class MiniPlayer extends ConsumerWidget {
     final theme = Theme.of(context);
     final isClip = stream.clipId != null;
     final useNative =
+        !BuildFlags.embedOnly &&
         !isClip &&
         stream.backend == PlayerBackend.nativeHls &&
         !stream.forceEmbedFallback;

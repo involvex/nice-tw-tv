@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/core/routing/app_router.dart';
 import 'package:nice_tv/features/chat/presentation/chat_panel.dart';
 import 'package:nice_tv/features/history/data/history_controller.dart';
@@ -134,6 +135,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     final globalBackend = ref.read(playerBackendControllerProvider);
     final preferredBackend = profile.playerBackend ?? globalBackend;
     final useNative =
+        !BuildFlags.embedOnly &&
         !isClip &&
         preferredBackend == PlayerBackend.nativeHls &&
         !_forceEmbedFallback;
@@ -289,6 +291,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
       final globalBackend = ref.read(playerBackendControllerProvider);
       final preferredBackend = profile.playerBackend ?? globalBackend;
       final useNative =
+          !BuildFlags.embedOnly &&
           !isClip &&
           preferredBackend == PlayerBackend.nativeHls &&
           !_forceEmbedFallback;
@@ -384,6 +387,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     final globalBackend = ref.read(playerBackendControllerProvider);
     final preferredBackend = profile.playerBackend ?? globalBackend;
     final useNative =
+        !BuildFlags.embedOnly &&
         !isClip &&
         preferredBackend == PlayerBackend.nativeHls &&
         !_forceEmbedFallback;
@@ -605,34 +609,45 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Player'),
                     trailing: DropdownButton<String>(
-                      value: draft.playerBackend?.name ?? 'global',
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'global',
-                          child: Text('Global'),
+                      value: BuildFlags.embedOnly
+                          ? 'embed'
+                          : (draft.playerBackend?.name ?? 'global'),
+                      items: [
+                        if (!BuildFlags.embedOnly)
+                          const DropdownMenuItem(
+                            value: 'global',
+                            child: Text('Global'),
+                          ),
+                        const DropdownMenuItem(
+                          value: 'embed',
+                          child: Text('Embed'),
                         ),
-                        DropdownMenuItem(value: 'embed', child: Text('Embed')),
-                        DropdownMenuItem(
-                          value: 'nativeHls',
-                          child: Text('Native HLS'),
-                        ),
+                        if (!BuildFlags.embedOnly)
+                          const DropdownMenuItem(
+                            value: 'nativeHls',
+                            child: Text('Native HLS'),
+                          ),
                       ],
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setModal(() {
-                          if (value == 'global') {
-                            draft = draft.copyWith(clearPlayerBackend: true);
-                          } else if (value == 'embed') {
-                            draft = draft.copyWith(
-                              playerBackend: PlayerBackend.embed,
-                            );
-                          } else {
-                            draft = draft.copyWith(
-                              playerBackend: PlayerBackend.nativeHls,
-                            );
-                          }
-                        });
-                      },
+                      onChanged: BuildFlags.embedOnly
+                          ? null
+                          : (value) {
+                              if (value == null) return;
+                              setModal(() {
+                                if (value == 'global') {
+                                  draft = draft.copyWith(
+                                    clearPlayerBackend: true,
+                                  );
+                                } else if (value == 'embed') {
+                                  draft = draft.copyWith(
+                                    playerBackend: PlayerBackend.embed,
+                                  );
+                                } else {
+                                  draft = draft.copyWith(
+                                    playerBackend: PlayerBackend.nativeHls,
+                                  );
+                                }
+                              });
+                            },
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -670,6 +685,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     final preferredBackend = profile.playerBackend ?? globalBackend;
     final isClip = widget.clipId != null;
     final useNative =
+        !BuildFlags.embedOnly &&
         !isClip &&
         preferredBackend == PlayerBackend.nativeHls &&
         !_forceEmbedFallback;
@@ -733,9 +749,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
             playerCore,
             if (_handoffVisible)
               PlaybackHandoffOverlay(
-                title: widget.vodId != null
-                    ? 'VOD finished'
-                    : 'Stream ended',
+                title: widget.vodId != null ? 'VOD finished' : 'Stream ended',
                 loading: _handoffLoading,
                 similarStreams: _handoffStreams,
                 nextVod: _handoffVod,

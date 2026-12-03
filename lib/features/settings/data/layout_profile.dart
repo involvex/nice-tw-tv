@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -191,10 +192,16 @@ final layoutProfilesControllerProvider =
 class PlayerBackendController extends Notifier<PlayerBackend> {
   @override
   PlayerBackend build() {
+    // Store APKs omit libmpv — always use the Twitch embed player.
+    if (BuildFlags.embedOnly) return PlayerBackend.embed;
     return ref.watch(layoutProfileStoreProvider).globalPlayerBackend;
   }
 
   Future<void> setBackend(PlayerBackend backend) async {
+    if (BuildFlags.embedOnly) {
+      state = PlayerBackend.embed;
+      return;
+    }
     await ref.read(layoutProfileStoreProvider).setGlobalPlayerBackend(backend);
     state = backend;
   }

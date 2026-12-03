@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/core/storage/app_storage.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
 import 'package:nice_tv/features/notifications/data/muted_channels_store.dart';
@@ -491,39 +492,49 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text('Player backend', style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
-          Consumer(
-            builder: (context, ref, _) {
-              final backend = ref.watch(playerBackendControllerProvider);
-              return SegmentedButton<PlayerBackend>(
-                segments: const [
-                  ButtonSegment(
-                    value: PlayerBackend.embed,
-                    label: Text('Embed'),
-                    icon: Icon(Icons.web_asset),
-                  ),
-                  ButtonSegment(
-                    value: PlayerBackend.nativeHls,
-                    label: Text('Native HLS'),
-                    icon: Icon(Icons.play_circle_outline),
-                  ),
-                ],
-                selected: {backend},
-                onSelectionChanged: (set) {
-                  ref
-                      .read(playerBackendControllerProvider.notifier)
-                      .setBackend(set.first);
-                },
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Native HLS is experimental (GQL/Usher). '
-            'Per-streamer layout profiles are edited from the watch screen customize button.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          if (BuildFlags.embedOnly)
+            Text(
+              'This build ships the Twitch embed player only '
+              '(native HLS / libmpv omitted for store size limits).',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            )
+          else ...[
+            Consumer(
+              builder: (context, ref, _) {
+                final backend = ref.watch(playerBackendControllerProvider);
+                return SegmentedButton<PlayerBackend>(
+                  segments: const [
+                    ButtonSegment(
+                      value: PlayerBackend.embed,
+                      label: Text('Embed'),
+                      icon: Icon(Icons.web_asset),
+                    ),
+                    ButtonSegment(
+                      value: PlayerBackend.nativeHls,
+                      label: Text('Native HLS'),
+                      icon: Icon(Icons.play_circle_outline),
+                    ),
+                  ],
+                  selected: {backend},
+                  onSelectionChanged: (set) {
+                    ref
+                        .read(playerBackendControllerProvider.notifier)
+                        .setBackend(set.first);
+                  },
+                );
+              },
             ),
-          ),
+            const SizedBox(height: 16),
+            Text(
+              'Native HLS is experimental (GQL/Usher). '
+              'Per-streamer layout profiles are edited from the watch screen customize button.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Text('Backup', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),

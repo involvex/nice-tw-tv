@@ -76,10 +76,13 @@ jobs:
             "TOKEN_PROXY_URL=https://nice-tv-token-proxy.involvex.workers.dev" \
             > .env
 
-      # Split APKs keep the store artifact under IzzyOnDroid's 30 MB limit.
+      # Split APKs + embed-only (omit libmpv) for IzzyOnDroid's 30 MB limit.
       # Upload arm64 only (primary); include armeabi-v7a when under 30 MB.
-      - name: Build split release APKs
-        run: flutter build apk --release --split-per-abi
+      - name: Build split release APKs (embed-only)
+        run: >
+          flutter build apk --release --split-per-abi
+          --dart-define=NICE_TV_EMBED_ONLY=true
+          -PstoreEmbedOnly=true
 
       - name: Select store APKs (≤30 MB)
         id: apks
