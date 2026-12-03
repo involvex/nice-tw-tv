@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nice_tv/features/watch/data/pip_service.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 class TwitchPlayerEvent {
   const TwitchPlayerEvent({
@@ -76,7 +80,13 @@ class TwitchEmbedPlayerState extends State<TwitchEmbedPlayer> {
   }
 
   Future<void> _init() async {
-    final controller = WebViewController()
+    final params = (!kIsWeb && Platform.isIOS)
+        ? WebKitWebViewControllerCreationParams(
+            allowsInlineMediaPlayback: true,
+            mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+          )
+        : const PlatformWebViewControllerCreationParams();
+    final controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF000000))
       ..enableZoom(false)
@@ -139,6 +149,9 @@ class TwitchEmbedPlayerState extends State<TwitchEmbedPlayer> {
           },
           onPageStarted: (url) {
             debugPrint('TwitchEmbedPlayer: WebView page started: $url');
+            // Re-assert the all-frames PiP hook before child iframes navigate.
+            // ignore: discarded_futures
+            PipService.prepareEmbedPlayer();
           },
           onPageFinished: (url) {
             debugPrint('TwitchEmbedPlayer: WebView page finished: $url');
@@ -168,6 +181,12 @@ class TwitchEmbedPlayerState extends State<TwitchEmbedPlayer> {
       );
     _controller = controller;
     if (mounted) setState(() {});
+    // Wait until WebViewWidget is in the hierarchy so the native WKWebView
+    // exists, then install the all-frames PiP hook before Twitch loads.
+    await Future<void>.delayed(Duration.zero);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await PipService.prepareEmbedPlayer();
     await _load(controller);
   }
 

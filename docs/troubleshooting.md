@@ -109,9 +109,9 @@ flutter analyze
 
 ### Picture-in-Picture not working
 
-- Ensure PiP is enabled in Android system settings
-- Check that the app has the correct `android:exported` and intent filter settings
-- Some devices have custom PiP implementations that may interfere
+- **Android:** Ensure PiP is enabled in system settings; some OEMs customize PiP behavior
+- **iOS:** PiP targets the embed player only. Confirm the stream is playing, then use Watch → Picture in picture or leave the app on a live Watch screen. Simulator often reports PiP unsupported — use a physical device
+- Native HLS PiP is not wired yet; switch the player back to embed if you were on experimental HLS
 
 ## General Debugging
 

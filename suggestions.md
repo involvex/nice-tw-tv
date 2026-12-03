@@ -21,6 +21,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 - **Settings personalization** — high contrast, quiet hours, per-channel notification mutes, settings export/import.
 - **Channel moments & handoff (1.5)** — USERNOTICE system rows, mention highlight, live/VOD end handoff + auto-advance.
 - **Account switcher (1.6)** — multiple Twitch logins in Settings; park / switch / remove without wiping sibling sessions.
+- **iOS Picture-in-Picture (1.8)** — embed player PiP on iOS through `PipChannel` / `PipService` (same Watch menu and auto-enter path as Android).
 
 ---
 
@@ -164,11 +165,11 @@ A curated set of features that can be implemented on top of the current Nice TV 
 ## 7. iOS & Platform Parity
 
 ### 7.1 iOS Picture-in-Picture
-**Priority:** High
-**Rationale:** `PipService` is Android-only. Implement iOS PiP via `AVPictureInPictureController` on the native side and expose it through the existing platform channel or a new one.
+**Status:** Implemented in 1.8 — embed WKWebView PiP via the existing `tv.nice.nice_tv/pip` channel (manual enter + auto-enter on resign active). Native HLS `AVPictureInPictureController` remains out of scope while embed is the default player.
 **Affected files:**
 - `lib/features/watch/data/pip_service.dart`
-- `ios/Runner/` (Swift/ObjC platform channel implementation)
+- `lib/features/watch/presentation/twitch_embed_player.dart`
+- `ios/Runner/PipChannel.swift`
 
 ### 7.2 Lock Screen / Now Playing Integration
 **Priority:** Medium
@@ -268,4 +269,4 @@ A curated set of features that can be implemented on top of the current Nice TV 
 
 ---
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-03 (1.8 iOS PiP)*
