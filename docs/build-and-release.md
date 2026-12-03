@@ -17,15 +17,31 @@ flutter run
 
 ### Release APK (local)
 
+Release builds **require** `android/key.properties` and a keystore. There is no
+debug-key fallback (IzzyOnDroid rejects debug-signed APKs and pins the first
+accepted certificate).
+
 ```bash
-flutter build apk --release
+# android/key.properties (gitignored), storeFile relative to android/app/:
+# storeFile=upload-keystore.jks
+# storePassword=...
+# keyAlias=...
+# keyPassword=...
+
+flutter build apk --release --split-per-abi
 ```
 
-The release APK is output to:
+Store artifacts (IzzyOnDroid ≤30 MB):
 
 ```
-build\app\outputs\flutter-apk\app-release.apk
+build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk   # optional if ≤30 MB
 ```
+
+Do **not** upload the fat `app-release.apk` or x86 splits to IzzyOnDroid.
+
+If arm64 exceeds 30 MB, rebuild without `media_kit` / libmpv (embed-only store
+flavor) and keep native HLS for local builds.
 
 ### Release App Bundle (Play Store)
 
@@ -56,6 +72,15 @@ Release APKs and AABs must be signed. Nice TV uses a keystore stored in GitHub S
 keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
+Place the JKS at `android/app/upload-keystore.jks` and create `android/key.properties`:
+
+```properties
+storeFile=upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
 ### Encode for GitHub Secrets
 
 ```bash
@@ -76,6 +101,7 @@ Go to **Settings → Secrets and variables → Actions** and add:
 | `ANDROID_KEY_ALIAS` | Key alias (e.g., `upload`) |
 | `ANDROID_KEY_PASSWORD` | Key password |
 | `ANDROID_STORE_PASSWORD` | Keystore password |
+| `TWITCH_CLIENT_ID` | Public Twitch client id (release `.env`) |
 
 ## Creating a Release
 
@@ -87,7 +113,7 @@ Go to **Settings → Secrets and variables → Actions** and add:
 
 2. Commit the version bump:
 
-   ```bash
+   ```yaml
    git add pubspec.yaml
    git commit -m "chore: bump version to 1.3.1"
    ```
@@ -99,10 +125,19 @@ Go to **Settings → Secrets and variables → Actions** and add:
    git push origin v1.3.1
    ```
 
-4. The GitHub Actions release workflow will automatically:
-   - Build a signed release APK
-   - Upload it as a GitHub Release asset
-   - Upload it as a workflow artifact
+4. The GitHub Actions release workflow will:
+   - Materialize a release `.env` (`CLIENT_ID` + `TOKEN_PROXY_URL`, never `SECRET`)
+   - Build signed split APKs
+   - Fail if arm64 exceeds 30 MB
+   - Upload arm64 (and armeabi-v7a when under 30 MB) to the GitHub Release
+
+## IzzyOnDroid checklist
+
+- [ ] Root `LICENSE` (MIT) and `THIRD_PARTY_NOTICES.md` present
+- [ ] Fastlane metadata under `fastlane/metadata/android/en-US/` (title, short, full, icon)
+- [ ] Phone screenshots in `fastlane/metadata/android/en-US/images/phoneScreenshots/`
+- [ ] Tagged GitHub Release with developer-signed arm64 APK ≤30 MB
+- [ ] Token proxy redeployed after `workers/token-proxy` changes
 
 ## Verification Checklist
 

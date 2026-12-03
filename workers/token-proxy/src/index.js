@@ -1,11 +1,14 @@
-/// Nice TV edge worker: Twitch app-token proxy + optional FCM fan-out.
+/// Nice TV edge worker: Twitch app-token proxy only.
 ///
 /// Secrets:
 ///   TWITCH_CLIENT_ID
 ///   TWITCH_CLIENT_SECRET
-///   FCM_SERVER_KEY (optional legacy FCM server key for remote push)
 ///
-/// KV binding `DEVICES` stores FCM registration tokens (optional).
+/// Live alerts in the Android app use Twitch EventSub WebSocket + local
+/// notifications. Unauthenticated /devices and /eventsub routes are removed.
+
+/** @type {{ token: string, expiresAt: number, tokenType: string } | null} */
+let cached = null;
 
 export default {
   async fetch(request, env) {
@@ -15,12 +18,13 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
-    if (url.pathname === '/devices' && request.method === 'POST') {
-      return registerDevice(request, env);
+    // Former optional FCM / EventSub webhook routes — refuse without auth.
+    if (url.pathname === '/devices' || url.pathname === '/eventsub') {
+      return json({ error: 'gone' }, 410);
     }
 
-    if (url.pathname === '/eventsub' && request.method === 'POST') {
-      return handleEventSub(request, env);
+    if (url.pathname !== '/' && url.pathname !== '') {
+      return json({ error: 'not_found' }, 404);
     }
 
     if (request.method !== 'GET' && request.method !== 'POST') {
@@ -38,6 +42,19 @@ async function issueAppToken(env) {
     return json({ error: 'misconfigured' }, 500);
   }
 
+  const now = Date.now();
+  if (cached && cached.expiresAt > now + 60_000) {
+    const expiresIn = Math.max(0, Math.floor((cached.expiresAt - now) / 1000));
+    return json(
+      {
+        access_token: cached.token,
+        expires_in: expiresIn,
+        token_type: cached.tokenType,
+      },
+      200,
+    );
+  }
+
   const body = new URLSearchParams({
     client_id: clientId,
     client_secret: clientSecret,
@@ -50,79 +67,40 @@ async function issueAppToken(env) {
     body,
   });
 
-  const payload = await upstream.text();
-  return new Response(payload, {
-    status: upstream.status,
-    headers: {
-      ...corsHeaders(),
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-  });
-}
-
-async function registerDevice(request, env) {
-  if (!env.DEVICES) {
-    return json({ error: 'devices_kv_missing' }, 501);
-  }
-  const body = await request.json();
-  const token = body?.token;
-  const userId = body?.userId || 'anon';
-  if (!token || typeof token !== 'string') {
-    return json({ error: 'token_required' }, 400);
-  }
-  await env.DEVICES.put(`fcm:${userId}:${token.slice(-16)}`, token);
-  return json({ ok: true });
-}
-
-async function handleEventSub(request, env) {
-  const messageType = request.headers.get('Twitch-Eventsub-Message-Type');
-  const bodyText = await request.text();
-  const body = JSON.parse(bodyText);
-
-  if (messageType === 'webhook_callback_verification') {
-    return new Response(body.challenge, {
-      status: 200,
-      headers: { 'Content-Type': 'text/plain' },
+  if (!upstream.ok) {
+    const payload = await upstream.text();
+    return new Response(payload, {
+      status: upstream.status,
+      headers: {
+        ...corsHeaders(),
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     });
   }
 
-  if (messageType === 'notification') {
-    const type = body?.subscription?.type;
-    if (type === 'stream.online' && env.FCM_SERVER_KEY && env.DEVICES) {
-      const event = body.event || {};
-      const title = `${event.broadcaster_user_name || 'Streamer'} is live`;
-      const text = 'Tap to watch on Nice TV';
-      await fanoutFcm(env, title, text, {
-        login: event.broadcaster_user_login || '',
-        userId: event.broadcaster_user_id || '',
-      });
-    }
-    return json({ ok: true });
+  const data = await upstream.json();
+  const accessToken = data.access_token;
+  const expiresIn = Number(data.expires_in) || 3600;
+  const tokenType = data.token_type || 'bearer';
+
+  if (!accessToken || typeof accessToken !== 'string') {
+    return json({ error: 'upstream_invalid' }, 502);
   }
 
-  return json({ ok: true });
-}
+  cached = {
+    token: accessToken,
+    expiresAt: now + expiresIn * 1000,
+    tokenType,
+  };
 
-async function fanoutFcm(env, title, body, data) {
-  const list = await env.DEVICES.list({ prefix: 'fcm:' });
-  await Promise.all(
-    list.keys.map(async (key) => {
-      const token = await env.DEVICES.get(key.name);
-      if (!token) return;
-      await fetch('https://fcm.googleapis.com/fcm/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `key=${env.FCM_SERVER_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          to: token,
-          notification: { title, body },
-          data,
-        }),
-      });
-    }),
+  return json(
+    {
+      access_token: accessToken,
+      expires_in: expiresIn,
+      token_type: tokenType,
+    },
+    200,
   );
 }
 
@@ -137,6 +115,10 @@ function corsHeaders() {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+    headers: {
+      ...corsHeaders(),
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
   });
 }

@@ -1,0 +1,1 @@
+FOSS Twitch client with chat emotes, live alerts, and per-streamer layouts.

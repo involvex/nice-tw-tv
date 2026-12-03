@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nice_tv/core/network/webview_url_policy.dart';
 import 'package:nice_tv/features/watch/data/pip_service.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -97,68 +98,38 @@ class TwitchEmbedPlayerState extends State<TwitchEmbedPlayer> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
-            // Block main frame navigation away from Twitch domains
-            // Allow iframe navigations (ads) to prevent embed breakage
-            // Note: isForMainFrame not available in this version, so we allow all
-            // iframe-like URLs (common ad domains) while blocking main frame redirects
             final url = request.url;
-
-            // Allow known ad/analytics domains that load in iframes
-            final isLikelyIframeContent =
-                url.contains('googleads.g.doubleclick.net') ||
-                url.contains('googlesyndication.com') ||
-                url.contains('google-analytics.com') ||
-                url.contains('googletagmanager.com') ||
-                url.contains('doubleclick.net') ||
-                url.contains('ads.twitch.tv') ||
-                url.contains('ttv-api.twitch.tv') ||
-                url.contains('api.twitch.tv') ||
-                url.contains('usher.ttvnw.net') ||
-                url.contains('passport.twitch.tv') ||
-                url.contains('sso.twitch.tv') ||
-                url.contains('id.twitch.tv') ||
-                url.contains('assets.twitch.tv') ||
-                url.contains('extensions.twitch.tv');
-
-            // Allow all twitch.tv subdomains, embed.twitch.tv, and safe schemes
-            final isTwitchDomain =
-                url.startsWith('https://') &&
-                (url.contains('.twitch.tv/') ||
-                    url.contains('.twitchcdn.net/') ||
-                    url.contains('.ttvnw.net/'));
-            final allowed =
-                isTwitchDomain ||
-                isLikelyIframeContent ||
-                url.startsWith('https://embed.twitch.tv/') ||
-                url.startsWith('https://player.twitch.tv/') ||
-                url.startsWith('data:') ||
-                url.startsWith('blob:') ||
-                url.startsWith('about:') ||
-                url.startsWith('file:') ||
-                url.startsWith('javascript:') ||
-                url.startsWith('https://www.google.com/') ||
-                url.startsWith('https://fonts.googleapis.com/') ||
-                url.startsWith('https://fonts.gstatic.com/');
+            final allowed = WebViewUrlPolicy.isEmbedNavigationAllowed(url);
             if (!allowed) {
-              // Log blocked navigation for debugging
-              debugPrint('TwitchEmbedPlayer: Blocked navigation: $url');
+              debugPrint(
+                'TwitchEmbedPlayer: Blocked navigation: '
+                '${WebViewUrlPolicy.redactForLog(url)}',
+              );
             }
             return allowed
                 ? NavigationDecision.navigate
                 : NavigationDecision.prevent;
           },
           onPageStarted: (url) {
-            debugPrint('TwitchEmbedPlayer: WebView page started: $url');
+            debugPrint(
+              'TwitchEmbedPlayer: WebView page started: '
+              '${WebViewUrlPolicy.redactForLog(url)}',
+            );
             // Re-assert the all-frames PiP hook before child iframes navigate.
             // ignore: discarded_futures
             PipService.prepareEmbedPlayer();
           },
           onPageFinished: (url) {
-            debugPrint('TwitchEmbedPlayer: WebView page finished: $url');
+            debugPrint(
+              'TwitchEmbedPlayer: WebView page finished: '
+              '${WebViewUrlPolicy.redactForLog(url)}',
+            );
           },
           onWebResourceError: (error) {
+            final raw = error.url ?? '';
             debugPrint(
-              'TwitchEmbedPlayer: WebView resource error: ${error.url} - ${error.description}',
+              'TwitchEmbedPlayer: WebView resource error: '
+              '${WebViewUrlPolicy.redactForLog(raw)} - ${error.description}',
             );
           },
         ),

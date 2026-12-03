@@ -53,6 +53,11 @@ flutter run
 - Video defaults to the official Twitch embed player for stability; native HLS is experimental but supports named quality variants from the Usher master playlist.
 - Live push: EventSub WebSocket + local OS notifications while the app runs. Optional remote FCM via the worker (`FCM_SERVER_KEY` + KV) for killed-state delivery.
 
+## License
+
+MIT — see [LICENSE](LICENSE). Native HLS ships LGPL libmpv; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Verify / release checklist
 
 ```bash
@@ -60,6 +65,11 @@ dart format .
 flutter analyze
 flutter test
 ```
+
+Release APKs need `android/key.properties` (no debug-key fallback). CI builds
+`--split-per-abi` and uploads arm64 only when ≤30 MB. See
+[docs/build-and-release.md](docs/build-and-release.md) for IzzyOnDroid steps
+(Fastlane metadata + phone screenshots).
 
 Smoke on device: sign in, Following tab, watch + chat send, notifications inbox after a followed channel goes live, native HLS failure falls back to embed.
 

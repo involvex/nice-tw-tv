@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Brand seed — teal-slate, not default Twitch purple unless user picks it.
 const Color kNiceTvSeed = Color(0xFF1FA2A6);
@@ -62,6 +61,8 @@ class NiceTvColors extends ThemeExtension<NiceTvColors> {
 class NiceTvTheme {
   const NiceTvTheme._();
 
+  static const _fontFamily = 'DMSans';
+
   static ThemeData light(Color seed) {
     final scheme = ColorScheme.fromSeed(
       seedColor: seed,
@@ -100,13 +101,20 @@ class NiceTvTheme {
   }
 
   static ThemeData _base(ColorScheme scheme) {
-    final textTheme = GoogleFonts.dmSansTextTheme().apply(
-      bodyColor: scheme.onSurface,
-      displayColor: scheme.onSurface,
-    );
+    final textTheme =
+        ThemeData(
+          useMaterial3: true,
+          brightness: scheme.brightness,
+          fontFamily: _fontFamily,
+        ).textTheme.apply(
+          fontFamily: _fontFamily,
+          bodyColor: scheme.onSurface,
+          displayColor: scheme.onSurface,
+        );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      fontFamily: _fontFamily,
       textTheme: textTheme,
       extensions: const <ThemeExtension<dynamic>>[NiceTvColors.standard],
       appBarTheme: AppBarTheme(
