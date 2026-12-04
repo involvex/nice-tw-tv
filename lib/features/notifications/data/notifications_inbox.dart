@@ -279,7 +279,11 @@ class NotificationsInboxController extends Notifier<NotificationsInboxState>
         if (inQuiet || muted.contains(item.userLogin.toLowerCase())) {
           continue;
         }
-        await push.showWentLive(item);
+        await push.showWentLive(
+          item,
+          playSound: settings.liveAlertSound,
+          enableVibration: settings.liveAlertVibration,
+        );
       }
     }
   }

@@ -157,6 +157,8 @@ class SettingsStorage {
   static const quietHoursEnabledKey = 'quiet_hours_enabled';
   static const quietHoursStartKey = 'quiet_hours_start';
   static const quietHoursEndKey = 'quiet_hours_end';
+  static const liveAlertSoundKey = 'live_alert_sound';
+  static const liveAlertVibrationKey = 'live_alert_vibration';
   static const chatFontSizeScaleKey = 'chat_font_size_scale';
   static const chatFontFamilyKey = 'chat_font_family';
   static const chatTimestampsKey = 'chat_timestamps';
@@ -238,6 +240,16 @@ class SettingsStorage {
     await _prefs.setInt(quietHoursStartKey, start);
     await _prefs.setInt(quietHoursEndKey, end);
   }
+
+  bool get liveAlertSound => _prefs.getBool(liveAlertSoundKey) ?? true;
+
+  Future<void> setLiveAlertSound(bool value) =>
+      _prefs.setBool(liveAlertSoundKey, value);
+
+  bool get liveAlertVibration => _prefs.getBool(liveAlertVibrationKey) ?? true;
+
+  Future<void> setLiveAlertVibration(bool value) =>
+      _prefs.setBool(liveAlertVibrationKey, value);
 
   double get chatFontSizeScale => _prefs.getDouble(chatFontSizeScaleKey) ?? 1.0;
 

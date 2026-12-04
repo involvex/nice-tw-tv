@@ -21,6 +21,8 @@ class AppSettings {
     this.quietHoursEnabled = false,
     this.quietHoursStart = 22 * 60,
     this.quietHoursEnd = 7 * 60,
+    this.liveAlertSound = true,
+    this.liveAlertVibration = true,
     this.chatTimestamps = false,
     this.maskLinks = false,
     this.chatFontSizeScale = 1.0,
@@ -42,6 +44,8 @@ class AppSettings {
   final bool quietHoursEnabled;
   final int quietHoursStart;
   final int quietHoursEnd;
+  final bool liveAlertSound;
+  final bool liveAlertVibration;
   final bool chatTimestamps;
   final bool maskLinks;
   final double chatFontSizeScale;
@@ -65,6 +69,8 @@ class AppSettings {
     bool? quietHoursEnabled,
     int? quietHoursStart,
     int? quietHoursEnd,
+    bool? liveAlertSound,
+    bool? liveAlertVibration,
     bool? chatTimestamps,
     bool? maskLinks,
     double? chatFontSizeScale,
@@ -86,6 +92,8 @@ class AppSettings {
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietHoursStart: quietHoursStart ?? this.quietHoursStart,
       quietHoursEnd: quietHoursEnd ?? this.quietHoursEnd,
+      liveAlertSound: liveAlertSound ?? this.liveAlertSound,
+      liveAlertVibration: liveAlertVibration ?? this.liveAlertVibration,
       chatTimestamps: chatTimestamps ?? this.chatTimestamps,
       maskLinks: maskLinks ?? this.maskLinks,
       chatFontSizeScale: chatFontSizeScale ?? this.chatFontSizeScale,
@@ -141,6 +149,8 @@ class SettingsController extends Notifier<AppSettings> {
       quietHoursEnabled: storage.quietHoursEnabled,
       quietHoursStart: storage.quietHoursStart,
       quietHoursEnd: storage.quietHoursEnd,
+      liveAlertSound: storage.liveAlertSound,
+      liveAlertVibration: storage.liveAlertVibration,
       chatTimestamps: storage.chatTimestamps,
       maskLinks: storage.maskLinks,
       chatFontSizeScale: storage.chatFontSizeScale,
@@ -220,6 +230,16 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(quietHoursStart: start, quietHoursEnd: end);
   }
 
+  Future<void> setLiveAlertSound(bool value) async {
+    await ref.read(settingsStorageProvider).setLiveAlertSound(value);
+    state = state.copyWith(liveAlertSound: value);
+  }
+
+  Future<void> setLiveAlertVibration(bool value) async {
+    await ref.read(settingsStorageProvider).setLiveAlertVibration(value);
+    state = state.copyWith(liveAlertVibration: value);
+  }
+
   Future<void> setChatTimestamps(bool value) async {
     await ref.read(settingsStorageProvider).setChatTimestamps(value);
     state = state.copyWith(chatTimestamps: value);
@@ -263,6 +283,8 @@ class SettingsController extends Notifier<AppSettings> {
       start: next.quietHoursStart,
       end: next.quietHoursEnd,
     );
+    await storage.setLiveAlertSound(next.liveAlertSound);
+    await storage.setLiveAlertVibration(next.liveAlertVibration);
     await storage.setChatTimestamps(next.chatTimestamps);
     await storage.setMaskLinks(next.maskLinks);
     await storage.setChatFontSizeScale(next.chatFontSizeScale);

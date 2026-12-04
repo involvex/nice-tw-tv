@@ -21,6 +21,8 @@ void main() {
         quietHoursEnabled: true,
         quietHoursStart: 23 * 60,
         quietHoursEnd: 6 * 60,
+        liveAlertSound: false,
+        liveAlertVibration: false,
       );
 
       final restored = parseExportPayload(buildExportPayload(settings));
@@ -39,6 +41,8 @@ void main() {
       expect(restored.quietHoursEnabled, isTrue);
       expect(restored.quietHoursStart, 23 * 60);
       expect(restored.quietHoursEnd, 6 * 60);
+      expect(restored.liveAlertSound, isFalse);
+      expect(restored.liveAlertVibration, isFalse);
       expect(restored.chatTimestamps, false);
       expect(restored.maskLinks, false);
     });
@@ -55,6 +59,8 @@ void main() {
       expect(restored.chatTimestamps, isFalse);
       expect(restored.maskLinks, isFalse);
       expect(restored.quietHoursEnabled, isFalse);
+      expect(restored.liveAlertSound, isTrue);
+      expect(restored.liveAlertVibration, isTrue);
     });
 
     test('returns null for malformed input', () {

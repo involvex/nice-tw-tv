@@ -402,6 +402,28 @@ class SettingsScreen extends ConsumerWidget {
                   .setQuietHoursEnabled(value);
             },
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Alert sound'),
+            subtitle: const Text('Play sound when a followed channel goes live'),
+            value: settings.liveAlertSound,
+            onChanged: (value) {
+              ref
+                  .read(settingsControllerProvider.notifier)
+                  .setLiveAlertSound(value);
+            },
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Alert vibration'),
+            subtitle: const Text('Vibrate for live alerts (Android)'),
+            value: settings.liveAlertVibration,
+            onChanged: (value) {
+              ref
+                  .read(settingsControllerProvider.notifier)
+                  .setLiveAlertVibration(value);
+            },
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
