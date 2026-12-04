@@ -10,6 +10,23 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-04
+
+### Added
+- Live-alert sound and vibration toggles in Settings (Notifications)
+- Versioned Android notification channels so sound/vibration changes apply after the first alert
+
+## [1.8.2] - 2026-12-03
+
+### Fixed
+- Ship embed-only store APK under 30 MB for IzzyOnDroid (`NICE_TV_EMBED_ONLY` / `storeEmbedOnly`)
+
+## [1.8.1] - 2026-12-03
+
+### Fixed
+- Allow `flutter run` without a release keystore while keeping release builds developer-signed
+- Release workflow materializes `.env` with `CLIENT_ID` + `TOKEN_PROXY_URL` (never `SECRET`)
+
 ## [1.8.0] - 2026-12-03
 
 ### Added

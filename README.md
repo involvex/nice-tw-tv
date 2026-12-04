@@ -2,7 +2,7 @@
 
 Modern Android-first Twitch client built with Flutter. Clean-room implementation inspired by the architecture of third-party clients like Frosty — not a fork.
 
-## Features (MVP → v1.8)
+## Features (MVP → v1.9)
 
 - Twitch frontpage: popular live streams + following feed with infinite scroll
 - Card feed ↔ fullscreen autoplay swipe toggle
@@ -15,7 +15,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 - IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, and cheer highlighting
 - BTTV / FFZ / 7TV emotes + live 7TV set updates
 - Emote autocomplete and tabbed emote picker with search
-- Live alerts: poll + EventSub WebSocket + local OS notifications (optional remote FCM via worker)
+- Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles (optional remote FCM via worker)
 - Light / dark / high-contrast / system themes with accent customization
 - Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher
 - Screen reader labels on chat rows, watch controls, and stream/clip cards

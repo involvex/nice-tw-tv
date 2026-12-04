@@ -3,6 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nice_tv/features/notifications/data/notification_deep_link.dart';
 import 'package:nice_tv/features/notifications/data/notifications_inbox.dart';
 
+/// Android channel id keyed by sound/vibration so toggles take effect after
+/// the first notification (channel sound/vibration is immutable once created).
+String liveAlertChannelId({
+  required bool playSound,
+  required bool enableVibration,
+}) {
+  return 'live_alerts_s${playSound ? 1 : 0}_v${enableVibration ? 1 : 0}';
+}
+
 /// Local OS notifications for live alerts (works without Firebase).
 /// Remote FCM delivery is handled by the token-proxy worker when configured.
 class LocalPushService {
@@ -29,14 +38,6 @@ class LocalPushService {
             AndroidFlutterLocalNotificationsPlugin
           >();
       await androidPlugin?.requestNotificationsPermission();
-      await androidPlugin?.createNotificationChannel(
-        const AndroidNotificationChannel(
-          'live_alerts',
-          'Live alerts',
-          description: 'Followed channels going live',
-          importance: Importance.high,
-        ),
-      );
       _ready = true;
     } on Object {
       // Missing plugin binding in tests / unsupported hosts.
@@ -63,24 +64,48 @@ class LocalPushService {
     }
   }
 
-  Future<void> showWentLive(LiveNotificationItem item) async {
+  Future<void> showWentLive(
+    LiveNotificationItem item, {
+    bool playSound = true,
+    bool enableVibration = true,
+  }) async {
     await init();
     if (!_ready) return;
+    final channelId = liveAlertChannelId(
+      playSound: playSound,
+      enableVibration: enableVibration,
+    );
     try {
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidPlugin?.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelId,
+          'Live alerts',
+          description: 'Followed channels going live',
+          importance: Importance.high,
+          playSound: playSound,
+          enableVibration: enableVibration,
+        ),
+      );
       await _plugin.show(
         id: item.userId.hashCode,
         title: '${item.userName} is live',
         body: item.title.isEmpty ? 'Started streaming' : item.title,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            'live_alerts',
+            channelId,
             'Live alerts',
             channelDescription: 'Followed channels going live',
             importance: Importance.high,
             priority: Priority.high,
             category: AndroidNotificationCategory.social,
+            playSound: playSound,
+            enableVibration: enableVibration,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(presentSound: playSound),
         ),
         payload: 'watch:${item.userLogin}:${item.userId}',
       );

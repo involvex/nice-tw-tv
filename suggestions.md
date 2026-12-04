@@ -22,6 +22,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 - **Channel moments & handoff (1.5)** — USERNOTICE system rows, mention highlight, live/VOD end handoff + auto-advance.
 - **Account switcher (1.6)** — multiple Twitch logins in Settings; park / switch / remove without wiping sibling sessions.
 - **iOS Picture-in-Picture (1.8)** — embed player PiP on iOS through `PipChannel` / `PipService` (same Watch menu and auto-enter path as Android).
+- **Live-alert sound & vibration (1.9)** — Settings toggles; Android channel ids versioned by sound/vibration flags.
 
 ---
 
@@ -151,11 +152,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 **Status:** Already implemented (`muted_channels_store.dart`).
 
 ### 6.2 Notification Sound & Vibration Customization
-**Priority:** Low
-**Rationale:** Customize sound, vibration, and LED for live alerts using `flutter_local_notifications`.
-**Affected files:**
-- `lib/features/notifications/data/local_push_service.dart`
-- `lib/features/settings/presentation/settings_screen.dart`
+**Status:** Implemented in 1.9 — Settings toggles for live-alert sound and vibration; Android uses versioned channel ids (`live_alerts_s*_v*`) so changes apply after the first notification.
 
 ### 6.3 DND / Quiet Hours
 **Status:** Already implemented.
@@ -269,4 +266,4 @@ A curated set of features that can be implemented on top of the current Nice TV 
 
 ---
 
-*Last updated: 2026-12-03 (1.8 iOS PiP)*
+*Last updated: 2026-12-04 (1.9 live-alert sound/vibration)*

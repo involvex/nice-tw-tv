@@ -19,6 +19,8 @@ String buildExportPayload(AppSettings settings) {
     'quietHoursEnabled': settings.quietHoursEnabled,
     'quietHoursStart': settings.quietHoursStart,
     'quietHoursEnd': settings.quietHoursEnd,
+    'liveAlertSound': settings.liveAlertSound,
+    'liveAlertVibration': settings.liveAlertVibration,
     'chatTimestamps': settings.chatTimestamps,
     'maskLinks': settings.maskLinks,
     'chatFontSizeScale': settings.chatFontSizeScale,
@@ -53,6 +55,8 @@ AppSettings? parseExportPayload(String raw) {
       quietHoursEnabled: json['quietHoursEnabled'] as bool? ?? false,
       quietHoursStart: json['quietHoursStart'] as int? ?? 22 * 60,
       quietHoursEnd: json['quietHoursEnd'] as int? ?? 7 * 60,
+      liveAlertSound: json['liveAlertSound'] as bool? ?? true,
+      liveAlertVibration: json['liveAlertVibration'] as bool? ?? true,
       autoAdvanceNext: json['autoAdvanceNext'] as bool? ?? false,
     );
   } on Object {

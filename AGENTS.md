@@ -558,3 +558,20 @@ flutter run
 - 7TV emote updates use WebSocket for real-time changes
 - Environment variables are loaded from `.env` at startup
 - Never commit `.env` or any credentials
+
+---
+
+## Learned User Preferences
+
+- Ship work via `cursor/*` branches and draft PRs; do not commit or push directly to `main`
+- Prefer acting on selected chat suggestions with short confirmations (`do it`, `proceed`) rather than re-planning
+- User runs `adb install` / device launch commands themselves on their personal phone; agents should build artifacts but not interrupt with device installs
+
+## Learned Workspace Facts
+
+- Primary remote is `github.com/involvex/nice-tw-tv`
+- Store targets are IzzyOnDroid / F-Droid: release APKs must be developer-signed (`android/key.properties`); debug-signed releases are rejected
+- IzzyOnDroid arm64 APK must be ≤30 MB; store/CI builds use `--split-per-abi` and omit `media_kit`/libmpv (embed-only) to stay under the limit
+- Tagged releases (`v*`) trigger GitHub Actions signed APK builds; local release signing also needs `android/key.properties` (gitignored), while debug runs must not require it
+- OAuth app-token / refresh uses Cloudflare Worker `https://nice-tv-token-proxy.involvex.workers.dev` so `SECRET` never ships in release APKs
+- Store listing assets live under `fastlane/metadata/android/` (e.g. `en-US/images/phoneScreenshots/`)
