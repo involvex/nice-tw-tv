@@ -573,5 +573,6 @@ flutter run
 - Store targets are IzzyOnDroid / F-Droid: release APKs must be developer-signed (`android/key.properties`); debug-signed releases are rejected
 - IzzyOnDroid arm64 APK must be ≤30 MB; store/CI builds use `--split-per-abi` and omit `media_kit`/libmpv (embed-only) to stay under the limit
 - Tagged releases (`v*`) trigger GitHub Actions signed APK builds; local release signing also needs `android/key.properties` (gitignored), while debug runs must not require it
+- Release workflow pins `flutter-version: '3.50.1'` (floating `stable` briefly resolved unpublished 3.50.2 and broke `v1.9.0`)
 - OAuth app-token / refresh uses Cloudflare Worker `https://nice-tv-token-proxy.involvex.workers.dev` so `SECRET` never ships in release APKs
 - Store listing assets live under `fastlane/metadata/android/` (e.g. `en-US/images/phoneScreenshots/`)

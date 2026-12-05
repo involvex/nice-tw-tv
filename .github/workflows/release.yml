@@ -25,7 +25,10 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pin: flutter-action's floating stable briefly resolved 3.50.2 before
+          # the release was published (v1.9.0 tag failed). Bump after 3.50.2 ships.
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Disable Flutter analytics
