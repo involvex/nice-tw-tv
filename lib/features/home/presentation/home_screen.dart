@@ -554,7 +554,7 @@ String streamCardSemanticsLabel(TwitchStream stream) {
 /// Watch route for a live stream card (tap and swipe-left).
 String streamCardWatchPath(TwitchStream stream) {
   return Uri(
-    path: '/watch/${stream.userLogin}',
+    path: '/watch/${Uri.encodeComponent(stream.userLogin)}',
     queryParameters: {
       'title': stream.title,
       'userId': stream.userId,
@@ -565,7 +565,10 @@ String streamCardWatchPath(TwitchStream stream) {
 
 /// Profile route for a live stream card (name tap and swipe-right).
 String streamCardProfilePath(TwitchStream stream) {
-  return '/profile/${stream.userLogin}?userId=${stream.userId}';
+  return Uri(
+    path: '/profile/${Uri.encodeComponent(stream.userLogin)}',
+    queryParameters: {'userId': stream.userId},
+  ).toString();
 }
 
 class StreamCard extends StatelessWidget {
