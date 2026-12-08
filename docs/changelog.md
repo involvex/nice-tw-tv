@@ -10,6 +10,12 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-09
+
+### Added
+- Home stream-card swipe actions: swipe right for channel profile, swipe left (or tap) to watch — card stays in the feed
+- Light haptic feedback on those swipes and on chat long-press to reply
+
 ## [1.9.1] - 2026-12-05
 
 ### Fixed
