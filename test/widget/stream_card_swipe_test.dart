@@ -36,13 +36,17 @@ Widget _harness(TwitchStream stream) {
       ),
       GoRoute(
         path: '/watch/:login',
-        builder: (context, state) =>
-            Scaffold(body: Text('watch:${state.pathParameters['login']}')),
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(),
+          body: Text('watch:${state.pathParameters['login']}'),
+        ),
       ),
       GoRoute(
         path: '/profile/:login',
-        builder: (context, state) =>
-            Scaffold(body: Text('profile:${state.pathParameters['login']}')),
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(),
+          body: Text('profile:${state.pathParameters['login']}'),
+        ),
       ),
     ],
   );
@@ -65,6 +69,12 @@ void main() {
     expect(streamCardProfilePath(stream), '/profile/nicehost?userId=u1');
   });
 
+  test('path helpers encode reserved characters once', () {
+    final stream = _sampleStream().copyWith(userLogin: 'a/b');
+    expect(streamCardWatchPath(stream).startsWith('/watch/a%2Fb?'), isTrue);
+    expect(streamCardProfilePath(stream), '/profile/a%2Fb?userId=u1');
+  });
+
   testWidgets('swipe left opens watch without removing the card', (
     tester,
   ) async {
@@ -84,6 +94,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('watch:nicehost'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('stream-card-swipe-${stream.id}')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('swipe right opens profile without removing the card', (
@@ -100,6 +117,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('profile:nicehost'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('stream-card-swipe-${stream.id}')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tap still opens watch', (tester) async {

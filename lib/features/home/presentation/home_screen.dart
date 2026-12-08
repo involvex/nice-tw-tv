@@ -553,8 +553,9 @@ String streamCardSemanticsLabel(TwitchStream stream) {
 
 /// Watch route for a live stream card (tap and swipe-left).
 String streamCardWatchPath(TwitchStream stream) {
+  // Empty first pathSegment yields a leading `/`; Uri encodes once.
   return Uri(
-    path: '/watch/${Uri.encodeComponent(stream.userLogin)}',
+    pathSegments: ['', 'watch', stream.userLogin],
     queryParameters: {
       'title': stream.title,
       'userId': stream.userId,
@@ -566,7 +567,7 @@ String streamCardWatchPath(TwitchStream stream) {
 /// Profile route for a live stream card (name tap and swipe-right).
 String streamCardProfilePath(TwitchStream stream) {
   return Uri(
-    path: '/profile/${Uri.encodeComponent(stream.userLogin)}',
+    pathSegments: ['', 'profile', stream.userLogin],
     queryParameters: {'userId': stream.userId},
   ).toString();
 }
@@ -577,12 +578,10 @@ class StreamCard extends StatelessWidget {
   final TwitchStream stream;
 
   void _openWatch(BuildContext context) {
-    HapticFeedback.lightImpact();
     context.push(streamCardWatchPath(stream));
   }
 
   void _openProfile(BuildContext context) {
-    HapticFeedback.lightImpact();
     context.push(streamCardProfilePath(stream));
   }
 
@@ -604,6 +603,7 @@ class StreamCard extends StatelessWidget {
             key: swipeKey,
             // Navigate only — never remove the card from the feed.
             confirmDismiss: (direction) async {
+              HapticFeedback.lightImpact();
               if (direction == DismissDirection.startToEnd) {
                 _openProfile(context);
               } else {
