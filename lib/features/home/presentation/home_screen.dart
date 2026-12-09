@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nice_tv/core/theme/nice_tv_theme.dart';
@@ -550,15 +551,45 @@ String streamCardSemanticsLabel(TwitchStream stream) {
   return parts.join('. ');
 }
 
+/// Watch route for a live stream card (tap and swipe-left).
+String streamCardWatchPath(TwitchStream stream) {
+  // Empty first pathSegment yields a leading `/`; Uri encodes once.
+  return Uri(
+    pathSegments: ['', 'watch', stream.userLogin],
+    queryParameters: {
+      'title': stream.title,
+      'userId': stream.userId,
+      'gameId': stream.gameId,
+    },
+  ).toString();
+}
+
+/// Profile route for a live stream card (name tap and swipe-right).
+String streamCardProfilePath(TwitchStream stream) {
+  return Uri(
+    pathSegments: ['', 'profile', stream.userLogin],
+    queryParameters: {'userId': stream.userId},
+  ).toString();
+}
+
 class StreamCard extends StatelessWidget {
   const StreamCard({super.key, required this.stream});
 
   final TwitchStream stream;
 
+  void _openWatch(BuildContext context) {
+    context.push(streamCardWatchPath(stream));
+  }
+
+  void _openProfile(BuildContext context) {
+    context.push(streamCardProfilePath(stream));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final viewers = formatViewers(stream.viewerCount);
+    final swipeKey = ValueKey('stream-card-swipe-${stream.id}');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,52 +599,69 @@ class StreamCard extends StatelessWidget {
           label: streamCardSemanticsLabel(stream),
           // One announcement for the tap target — skip nested LIVE chip noise.
           excludeSemantics: true,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              final uri = Uri(
-                path: '/watch/${stream.userLogin}',
-                queryParameters: {
-                  'title': stream.title,
-                  'userId': stream.userId,
-                  'gameId': stream.gameId,
-                },
-              );
-              context.push(uri.toString());
+          child: Dismissible(
+            key: swipeKey,
+            // Navigate only — never remove the card from the feed.
+            confirmDismiss: (direction) async {
+              HapticFeedback.lightImpact();
+              if (direction == DismissDirection.startToEnd) {
+                _openProfile(context);
+              } else {
+                _openWatch(context);
+              }
+              return false;
             },
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: stream.sizedThumbnail(),
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(
-                        color: theme.colorScheme.surfaceContainerHigh,
+            background: _StreamCardSwipeBackground(
+              alignment: Alignment.centerLeft,
+              color: theme.colorScheme.primaryContainer,
+              icon: Icons.person_outline,
+              label: 'Profile',
+              foreground: theme.colorScheme.onPrimaryContainer,
+            ),
+            secondaryBackground: _StreamCardSwipeBackground(
+              alignment: Alignment.centerRight,
+              color: NiceTvColors.of(context).liveBadge,
+              icon: Icons.play_arrow,
+              label: 'Watch',
+              foreground: NiceTvColors.of(context).onLiveBadge,
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _openWatch(context),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl: stream.sizedThumbnail(),
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => Container(
+                          color: theme.colorScheme.surfaceContainerHigh,
+                        ),
+                        errorWidget: (_, _, _) => Container(
+                          color: theme.colorScheme.surfaceContainerHigh,
+                          child: const Icon(Icons.broken_image_outlined),
+                        ),
                       ),
-                      errorWidget: (_, _, _) => Container(
-                        color: theme.colorScheme.surfaceContainerHigh,
-                        child: const Icon(Icons.broken_image_outlined),
-                      ),
-                    ),
-                    Positioned(
-                      left: 10,
-                      bottom: 10,
-                      child: _Chip(
-                        color: NiceTvColors.of(context).liveBadge,
-                        child: Text(
-                          'LIVE · $viewers',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: NiceTvColors.of(context).onLiveBadge,
-                            fontWeight: FontWeight.w700,
+                      Positioned(
+                        left: 10,
+                        bottom: 10,
+                        child: _Chip(
+                          color: NiceTvColors.of(context).liveBadge,
+                          child: Text(
+                            'LIVE · $viewers',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: NiceTvColors.of(context).onLiveBadge,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -638,9 +686,7 @@ class StreamCard extends StatelessWidget {
                 label: '${stream.userName} profile',
                 excludeSemantics: true,
                 child: InkWell(
-                  onTap: () => context.push(
-                    '/profile/${stream.userLogin}?userId=${stream.userId}',
-                  ),
+                  onTap: () => _openProfile(context),
                   child: Text(
                     stream.userName,
                     maxLines: 1,
@@ -669,6 +715,64 @@ class StreamCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _StreamCardSwipeBackground extends StatelessWidget {
+  const _StreamCardSwipeBackground({
+    required this.alignment,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.foreground,
+  });
+
+  final Alignment alignment;
+  final Color color;
+  final IconData icon;
+  final String label;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: ColoredBox(
+        color: color,
+        child: Align(
+          alignment: alignment,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (alignment == Alignment.centerLeft) ...[
+                  Icon(icon, color: foreground),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(icon, color: foreground),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

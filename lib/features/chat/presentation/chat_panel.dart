@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
@@ -354,10 +355,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                       showTimestamp: chatTimestamps,
                       maskLinks: maskLinks,
                       chatFontFamily: chatFontFamily,
-                      mentionHighlight: messageMentionsLogin(
-                        msg,
-                        auth?.login,
-                      ),
+                      mentionHighlight: messageMentionsLogin(msg, auth?.login),
                       onReply: canSend ? () => _startReply(msg) : null,
                       onUserTap: () => showUserCard(
                         context,
@@ -674,10 +672,8 @@ class ChatMessageTile extends StatelessWidget {
   final VoidCallback? onUserTap;
 
   /// Single TalkBack / VoiceOver label for this row (author, body, reply).
-  String get semanticsLabel => chatMessageSemanticsLabel(
-    message,
-    mentionHighlight: mentionHighlight,
-  );
+  String get semanticsLabel =>
+      chatMessageSemanticsLabel(message, mentionHighlight: mentionHighlight);
 
   @override
   Widget build(BuildContext context) {
@@ -703,7 +699,12 @@ class ChatMessageTile extends StatelessWidget {
     final cheerColor = theme.colorScheme.tertiary;
 
     final tile = InkWell(
-      onLongPress: onReply,
+      onLongPress: onReply == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onReply!();
+            },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

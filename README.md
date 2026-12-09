@@ -2,9 +2,10 @@
 
 Modern Android-first Twitch client built with Flutter. Clean-room implementation inspired by the architecture of third-party clients like Frosty — not a fork.
 
-## Features (MVP → v1.9)
+## Features (MVP → v1.10)
 
 - Twitch frontpage: popular live streams + following feed with infinite scroll
+- Stream-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic
 - Card feed ↔ fullscreen autoplay swipe toggle
 - Search (live channels + categories), channel profiles (panels, schedule, clips)
 - VOD shelf, chapters, continue watching, and next-archive handoff
