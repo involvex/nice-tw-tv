@@ -134,7 +134,9 @@ class _DroppingTokenStorage extends TokenStorage {
   Future<List<StoredTwitchAccount>> readInactiveAccounts() async => const [];
 
   @override
-  Future<void> writeInactiveAccounts(List<StoredTwitchAccount> accounts) async {}
+  Future<void> writeInactiveAccounts(
+    List<StoredTwitchAccount> accounts,
+  ) async {}
 
   @override
   Future<void> parkAccount(StoredTwitchAccount account) async {}

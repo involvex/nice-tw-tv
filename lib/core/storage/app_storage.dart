@@ -29,8 +29,7 @@ class StoredTwitchAccount {
     );
   }
 
-  bool get isValid =>
-      token.isNotEmpty && login.isNotEmpty && userId.isNotEmpty;
+  bool get isValid => token.isNotEmpty && login.isNotEmpty && userId.isNotEmpty;
 }
 
 class TokenStorage {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nice_tv/features/chat/data/badge_catalog.dart';
 import 'package:nice_tv/features/chat/data/irc_message.dart';
@@ -61,10 +61,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.bySemanticsLabel('Viewer: Hello world'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Viewer: Hello world'), findsOneWidget);
     });
   });
 
@@ -72,9 +69,7 @@ void main() {
     testWidgets('Mute and Unmute labels follow muted state', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: WatchMuteButton(muted: false, onPressed: _noop),
-          ),
+          home: Scaffold(body: WatchMuteButton(muted: false, onPressed: _noop)),
         ),
       );
       expect(find.byTooltip('Mute'), findsOneWidget);
@@ -82,9 +77,7 @@ void main() {
 
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: WatchMuteButton(muted: true, onPressed: _noop),
-          ),
+          home: Scaffold(body: WatchMuteButton(muted: true, onPressed: _noop)),
         ),
       );
       expect(find.byTooltip('Unmute'), findsOneWidget);

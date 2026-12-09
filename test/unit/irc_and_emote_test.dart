@@ -135,17 +135,17 @@ void main() {
     );
 
     test('matches @login and bare login', () {
-      expect(messageMentionsLogin(msg('hey @CoolUser check this'), 'cooluser'), isTrue);
+      expect(
+        messageMentionsLogin(msg('hey @CoolUser check this'), 'cooluser'),
+        isTrue,
+      );
       expect(messageMentionsLogin(msg('cooluser hello'), 'CoolUser'), isTrue);
     });
 
     test('ignores partial word matches and system rows', () {
       expect(messageMentionsLogin(msg('cooluserdata'), 'cooluser'), isFalse);
       expect(
-        messageMentionsLogin(
-          ChatMessage.system('cooluser joined'),
-          'cooluser',
-        ),
+        messageMentionsLogin(ChatMessage.system('cooluser joined'), 'cooluser'),
         isFalse,
       );
     });

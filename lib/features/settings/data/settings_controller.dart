@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nice_tv/core/storage/app_storage.dart';
 import 'package:nice_tv/core/theme/nice_tv_theme.dart';

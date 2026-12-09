@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -405,7 +405,9 @@ class SettingsScreen extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Alert sound'),
-            subtitle: const Text('Play sound when a followed channel goes live'),
+            subtitle: const Text(
+              'Play sound when a followed channel goes live',
+            ),
             value: settings.liveAlertSound,
             onChanged: (value) {
               ref

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nice_tv/features/profile/data/channel_schedule.dart';
 import 'package:nice_tv/features/profile/data/channel_schedule_controller.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand seed — teal-slate, not default Twitch purple unless user picks it.
 const Color kNiceTvSeed = Color(0xFF1FA2A6);

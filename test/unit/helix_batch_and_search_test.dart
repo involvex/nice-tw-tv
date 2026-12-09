@@ -63,8 +63,7 @@ void main() {
           userId: '1',
           login: 'alice',
           viewers: 1234,
-          thumb:
-              'https://static-cdn.jtvnw.net/previews-ttv/live_user_alice-{width}x{height}.jpg',
+          thumb: 'https://static-cdn.jtvnw.net/previews-ttv/live_user_alice-{width}x{height}.jpg',
           title: 'Live now',
         ),
       ];

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered empty / signed-out illustration with optional CTA.
 class NiceEmptyState extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nice_tv/features/settings/data/settings_export.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
