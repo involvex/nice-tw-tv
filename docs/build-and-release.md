@@ -132,6 +132,7 @@ Go to **Settings → Secrets and variables → Actions** and add:
    ```
 
 4. The GitHub Actions release workflow will:
+   - Run the Android build on JDK 21 (AGP 9.3.1 lint crashes on JDK 17; app code still targets Java 17)
    - Materialize a release `.env` (`CLIENT_ID` + `TOKEN_PROXY_URL`, never `SECRET`)
    - Build signed split APKs
    - Fail if arm64 exceeds 30 MB
