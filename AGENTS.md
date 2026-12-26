@@ -563,7 +563,7 @@ flutter run
 
 ## Current work
 
-- Branch `cursor/release-v1.10.0-6c36`: release prep for untagged `v1.10.0` (pin `material_ui`, changelog/docs/store copy). Tag `v1.10.0` only after this lands on `main`.
+- `v1.10.0` is tagged on `main` but the release workflow failed: AGP 9.3.1 `lintVitalAnalyzeRelease` crashes on JDK 17 (`List.removeLast()`). Branch `cursor/fix-release-jdk-21-6c36` switches the release workflow to JDK 21. After that lands, retag or ship a follow-up tag so signed APKs can publish.
 
 ---
 
@@ -580,6 +580,7 @@ flutter run
 - IzzyOnDroid arm64 APK must be ≤30 MB; store/CI builds use `--split-per-abi` and omit `media_kit`/libmpv (embed-only) to stay under the limit
 - Tagged releases (`v*`) trigger GitHub Actions signed APK builds; local release signing also needs `android/key.properties` (gitignored), while debug runs must not require it
 - Release workflow pins `flutter-version: '3.50.1'` (floating `stable` briefly resolved unpublished 3.50.2 and broke `v1.9.0`)
+- Release CI must use JDK 21 with AGP 9.3.1: `lintVitalAnalyzeRelease` calls `List.removeLast()` and crashes on JDK 17. App compile/target stays Java 17.
 - OAuth app-token / refresh uses Cloudflare Worker `https://nice-tv-token-proxy.involvex.workers.dev` so `SECRET` never ships in release APKs
 - Store listing assets live under `fastlane/metadata/android/` (e.g. `en-US/images/phoneScreenshots/`)
 - Pin `material_ui` in `pubspec.yaml` (currently `^1.13.0`); do not leave it as `any`

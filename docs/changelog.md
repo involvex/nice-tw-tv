@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material widget imports now use the `material_ui` package (pinned to `^1.13.0`)
 - Android Gradle Plugin 9.3.1 and Kotlin 2.4.20 to match the Flutter 3.50 template defaults
 
+### Fixed
+- Release CI builds on JDK 21 so AGP 9.3.1 `lintVitalAnalyzeRelease` does not crash on JDK 17
+
 ## [1.9.1] - 2026-12-05
 
 ### Fixed
