@@ -561,6 +561,12 @@ flutter run
 
 ---
 
+## Current work
+
+- Branch `cursor/release-v1.10.0-6c36`: release prep for untagged `v1.10.0` (pin `material_ui`, changelog/docs/store copy). Tag `v1.10.0` only after this lands on `main`.
+
+---
+
 ## Learned User Preferences
 
 - Ship work via `cursor/*` branches and draft PRs; do not commit or push directly to `main`
@@ -576,3 +582,4 @@ flutter run
 - Release workflow pins `flutter-version: '3.50.1'` (floating `stable` briefly resolved unpublished 3.50.2 and broke `v1.9.0`)
 - OAuth app-token / refresh uses Cloudflare Worker `https://nice-tv-token-proxy.involvex.workers.dev` so `SECRET` never ships in release APKs
 - Store listing assets live under `fastlane/metadata/android/` (e.g. `en-US/images/phoneScreenshots/`)
+- Pin `material_ui` in `pubspec.yaml` (currently `^1.13.0`); do not leave it as `any`
