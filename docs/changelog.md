@@ -10,11 +10,15 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.10.0] - 2026-12-09
+## [1.10.0] - 2026-12-26
 
 ### Added
 - Home stream-card swipe actions: swipe right for channel profile, swipe left (or tap) to watch — card stays in the feed
 - Light haptic feedback on those swipes and on chat long-press to reply
+
+### Changed
+- Material widget imports now use the `material_ui` package (pinned to `^1.13.0`)
+- Android Gradle Plugin 9.3.1 and Kotlin 2.4.20 to match the Flutter 3.50 template defaults
 
 ## [1.9.1] - 2026-12-05
 

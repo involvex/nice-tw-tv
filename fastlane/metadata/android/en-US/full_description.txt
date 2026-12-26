@@ -4,12 +4,13 @@ Watch live streams and VODs with the official Twitch embed player (optional expe
 
 Features:
 • Frontpage popular streams and following feed
+• Stream-card swipe shortcuts (watch / profile) with light haptics
 • Search for live channels and categories
 • Channel profiles, VOD shelf, and continue watching
 • Picture-in-Picture and mini player
 • Per-streamer layout profiles (chat placement, density, player)
 • Multi-account Twitch sign-in
-• Live alerts via Twitch EventSub while the app runs (local OS notifications only)
+• Live alerts via Twitch EventSub while the app runs, with sound and vibration toggles
 • Light, dark, high-contrast, and system themes
 
 Privacy:

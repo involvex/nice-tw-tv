@@ -23,18 +23,21 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 ## Features
 
 - Twitch frontpage: popular live streams + following feed with infinite scroll
+- Stream-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic
 - Card feed ↔ fullscreen autoplay swipe toggle
-- Search (live channels + categories), channel profiles
-- VOD shelf from popular channels' recent archives
-- Live/VOD watch via Twitch embed JS bridge or experimental native HLS
-- Android + iOS Picture-in-Picture (embed player)
-- Per-streamer layout profiles (chat placement, density, split ratio, player)
-- IRC chat with reconnect, badges, replies, and cheer highlighting
+- Search (live channels + categories), channel profiles (panels, schedule, clips)
+- VOD shelf, chapters, continue watching, and next-archive handoff
+- Live/VOD watch via Twitch embed JS bridge or experimental native HLS (quality variants + auto-fallback to embed)
+- Playback handoff when a stream/VOD ends (similar live / next archive + optional auto-advance)
+- Android + iOS Picture-in-Picture (embed player) + mini player
+- Per-streamer layout profiles (chat placement, density, split ratio, player, accent/quality)
+- IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, and cheer highlighting
 - BTTV / FFZ / 7TV emotes + live 7TV set updates
 - Emote autocomplete and tabbed emote picker with search
-- Live alerts: poll + EventSub WebSocket + local OS notifications
-- Light / dark / system themes with accent customization
-- Twitch OAuth (redirect `https://twitch.tv/login`)
+- Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles (optional remote FCM via worker)
+- Light / dark / high-contrast / system themes with accent customization
+- Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher
+- Screen reader labels on chat rows, watch controls, and stream/clip cards
 
 ## Support
 
