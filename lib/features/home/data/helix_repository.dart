@@ -164,9 +164,16 @@ class HelixRepository {
   }
 
   Future<TwitchUserProfile?> getUserProfile({String? login, String? id}) async {
+    // Prefer id when both are present: clip cards pass a display name as login
+    // (Helix clips have no broadcaster_login) plus the real broadcaster id.
+    final hasId = id != null && id.isNotEmpty;
+    final hasLogin = login != null && login.isNotEmpty;
     final response = await _dio.get<Map<String, dynamic>>(
       '/helix/users',
-      queryParameters: {'login': ?login, 'id': ?id},
+      queryParameters: {
+        if (hasId) 'id': id,
+        if (!hasId && hasLogin) 'login': login,
+      },
     );
     final data = response.data?['data'] as List<dynamic>? ?? [];
     if (data.isEmpty) return null;

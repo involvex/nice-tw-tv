@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nice_tv/core/theme/nice_tv_theme.dart';
@@ -135,5 +136,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('watch:nicehost'), findsOneWidget);
+  });
+
+  testWidgets('exposes Watch and Profile custom semantics actions', (
+    tester,
+  ) async {
+    final stream = _sampleStream();
+    await tester.pumpWidget(_harness(stream));
+    await tester.pumpAndSettle();
+
+    final data = tester
+        .getSemantics(find.bySemanticsLabel(streamCardSemanticsLabel(stream)))
+        .getSemanticsData();
+    final labels = {
+      for (final id in data.customSemanticsActionIds ?? const <int>[])
+        CustomSemanticsAction.getAction(id)?.label,
+    };
+    expect(labels, containsAll(['Watch', 'Profile']));
   });
 }
