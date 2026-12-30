@@ -68,4 +68,44 @@ void main() {
       expect(parseExportPayload('{"version":2}'), isNull);
     });
   });
+
+  group('settings reset defaults', () {
+    test('defaults match a fresh-install AppSettings mapping', () {
+      const defaults = AppSettings.defaults;
+      expect(defaults.themeMode, ThemeMode.system);
+      expect(defaults.accentArgb, 0xFF1FA2A6);
+      expect(defaults.chatDensity, 1);
+      expect(defaults.videoQuality, 'auto');
+      expect(defaults.discoveryLanguage, isNull);
+      expect(defaults.discoveryHideMature, isFalse);
+      expect(defaults.discoverySortOrder, 'viewerCount');
+      expect(defaults.videoVolume, 0.7);
+      expect(defaults.videoMuted, isFalse);
+      expect(defaults.playbackSpeed, 1.0);
+      expect(defaults.highContrast, isFalse);
+      expect(defaults.quietHoursEnabled, isFalse);
+      expect(defaults.quietHoursStart, 22 * 60);
+      expect(defaults.quietHoursEnd, 7 * 60);
+      expect(defaults.liveAlertSound, isTrue);
+      expect(defaults.liveAlertVibration, isTrue);
+      expect(defaults.chatTimestamps, isFalse);
+      expect(defaults.maskLinks, isFalse);
+      expect(defaults.chatFontSizeScale, 1.0);
+      expect(defaults.chatFontFamily, 'Segoe UI');
+      expect(defaults.autoAdvanceNext, isFalse);
+    });
+
+    test('export payload round-trips defaults', () {
+      final restored = parseExportPayload(
+        buildExportPayload(AppSettings.defaults),
+      );
+      expect(restored, isNotNull);
+      expect(restored!.themeMode, AppSettings.defaults.themeMode);
+      expect(restored.accentArgb, AppSettings.defaults.accentArgb);
+      expect(restored.chatDensity, AppSettings.defaults.chatDensity);
+      expect(restored.videoQuality, AppSettings.defaults.videoQuality);
+      expect(restored.liveAlertSound, AppSettings.defaults.liveAlertSound);
+      expect(restored.chatFontFamily, AppSettings.defaults.chatFontFamily);
+    });
+  });
 }

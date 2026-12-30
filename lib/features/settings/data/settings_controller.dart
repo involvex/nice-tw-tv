@@ -54,6 +54,14 @@ class AppSettings {
 
   Color get accent => Color(accentArgb);
 
+  /// Matches [SettingsStorage] fallbacks for a fresh install.
+  static const defaults = AppSettings(
+    themeMode: ThemeMode.system,
+    accentArgb: 0xFF1FA2A6,
+    chatDensity: 1,
+    videoQuality: 'auto',
+  );
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     int? accentArgb,

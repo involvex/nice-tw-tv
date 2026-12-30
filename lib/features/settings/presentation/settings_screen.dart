@@ -624,6 +624,44 @@ class SettingsScreen extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) {
+                  return AlertDialog(
+                    title: const Text('Reset settings?'),
+                    content: const Text(
+                      'This restores theme, chat, playback, and notification '
+                      'settings to their defaults. Accounts, watch history, '
+                      'and layout profiles are not changed.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: const Text('Reset'),
+                      ),
+                    ],
+                  );
+                },
+              );
+              if (confirmed != true) return;
+              await ref
+                  .read(settingsControllerProvider.notifier)
+                  .applySettings(AppSettings.defaults);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Settings reset to defaults')),
+              );
+            },
+            icon: const Icon(Icons.restart_alt),
+            label: const Text('Reset settings'),
+          ),
           const SizedBox(height: 24),
           const AboutSection(),
         ],
