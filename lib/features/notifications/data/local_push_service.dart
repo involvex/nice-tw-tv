@@ -45,6 +45,41 @@ class LocalPushService {
     }
   }
 
+  /// Requests notification permission if needed and reports whether alerts can show.
+  Future<bool> ensurePermission() async {
+    await init();
+    if (!_ready) return false;
+    try {
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (androidPlugin != null) {
+        final enabled = await androidPlugin.areNotificationsEnabled();
+        if (enabled == false) {
+          await androidPlugin.requestNotificationsPermission();
+          return await androidPlugin.areNotificationsEnabled() ?? false;
+        }
+        return enabled ?? true;
+      }
+      final iosPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (iosPlugin != null) {
+        final granted = await iosPlugin.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        return granted ?? false;
+      }
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
   void _onResponse(NotificationResponse response) {
     onNotificationTap?.call(response.payload);
   }

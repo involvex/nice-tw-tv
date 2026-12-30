@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/core/storage/app_storage.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
+import 'package:nice_tv/features/notifications/data/local_push_service.dart';
 import 'package:nice_tv/features/notifications/data/muted_channels_store.dart';
+import 'package:nice_tv/features/notifications/data/notifications_inbox.dart';
 import 'package:nice_tv/features/settings/data/layout_profile.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
 import 'package:nice_tv/features/settings/data/settings_export.dart';
@@ -425,6 +427,45 @@ class SettingsScreen extends ConsumerWidget {
                   .read(settingsControllerProvider.notifier)
                   .setLiveAlertVibration(value);
             },
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                final push = ref.read(localPushServiceProvider);
+                final allowed = await push.ensurePermission();
+                if (!allowed) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Notification permission is required to send a test alert',
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                await push.showWentLive(
+                  LiveNotificationItem(
+                    id: 'nice-tv-test-alert',
+                    userId: '0',
+                    userLogin: 'nice_tv',
+                    userName: 'Nice TV',
+                    title: 'Test live alert',
+                    gameName: 'Nice TV',
+                    wentLiveAt: DateTime.now(),
+                  ),
+                  playSound: settings.liveAlertSound,
+                  enableVibration: settings.liveAlertVibration,
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Test alert sent')),
+                );
+              },
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Send test alert'),
+            ),
           ),
           const SizedBox(height: 8),
           Row(
