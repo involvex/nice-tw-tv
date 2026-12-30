@@ -37,6 +37,23 @@ class HistoryStore {
     await _prefs.remove(_key);
   }
 
+  /// Removes the first entry matching [userLogin] and [watchedAt].
+  Future<void> removeEntry(HistoryEntry entry) async {
+    final current = readAll();
+    final next = <HistoryEntry>[];
+    var removed = false;
+    for (final item in current) {
+      if (!removed &&
+          item.userLogin == entry.userLogin &&
+          item.watchedAt == entry.watchedAt) {
+        removed = true;
+        continue;
+      }
+      next.add(item);
+    }
+    await _writeAll(next);
+  }
+
   Future<void> _writeAll(List<HistoryEntry> entries) async {
     final encoded = jsonEncode(entries.map((e) => e.toJson()).toList());
     await _prefs.setString(_key, encoded);

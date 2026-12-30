@@ -23,7 +23,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 ## Features
 
 - Twitch frontpage: popular live streams + following feed with infinite scroll
-- Stream-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic
+- Stream- and clip-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic; history swipe-to-remove with Undo
 - Card feed ↔ fullscreen autoplay swipe toggle
 - Search (live channels + categories), channel profiles (panels, schedule, clips)
 - VOD shelf, chapters, continue watching, and next-archive handoff
@@ -37,7 +37,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 - Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles (optional remote FCM via worker)
 - Light / dark / high-contrast / system themes with accent customization
 - Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher
-- Screen reader labels on chat rows, watch controls, and stream/clip cards
+- Screen reader labels on chat rows, watch controls, and stream/clip cards, plus Watch / Profile custom actions on those cards
 
 ## Support
 

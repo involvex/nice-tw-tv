@@ -4,7 +4,7 @@ Watch live streams and VODs with the official Twitch embed player (optional expe
 
 Features:
 • Frontpage popular streams and following feed
-• Stream-card swipe shortcuts (watch / profile) with light haptics
+• Stream- and clip-card swipe shortcuts (watch / profile) with light haptics; history swipe-to-remove
 • Search for live channels and categories
 • Channel profiles, VOD shelf, and continue watching
 • Picture-in-Picture and mini player

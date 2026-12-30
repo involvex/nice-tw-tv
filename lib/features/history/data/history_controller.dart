@@ -24,6 +24,23 @@ class HistoryController extends Notifier<List<HistoryEntry>> {
     await store.clear();
     state = const [];
   }
+
+  Future<void> removeEntry(HistoryEntry entry) async {
+    final store = HistoryStore(ref.watch(sharedPreferencesProvider));
+    await store.removeEntry(entry);
+    final next = <HistoryEntry>[];
+    var removed = false;
+    for (final item in state) {
+      if (!removed &&
+          item.userLogin == entry.userLogin &&
+          item.watchedAt == entry.watchedAt) {
+        removed = true;
+        continue;
+      }
+      next.add(item);
+    }
+    state = next;
+  }
 }
 
 final historyControllerProvider =

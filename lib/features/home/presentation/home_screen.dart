@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -572,6 +573,28 @@ String streamCardProfilePath(TwitchStream stream) {
   ).toString();
 }
 
+/// Watch route for a clip card (tap and swipe-left).
+String clipCardWatchPath(TwitchClip clip) {
+  return Uri(
+    pathSegments: ['', 'clip', clip.id],
+    queryParameters: {'title': clip.title, 'login': clip.broadcasterName},
+  ).toString();
+}
+
+/// Profile route for a clip card (swipe-right).
+///
+/// Helix clips expose broadcaster id and display name, not login. The profile
+/// screen resolves by `userId` first so a display name with spaces still opens.
+String clipCardProfilePath(TwitchClip clip) {
+  final login = clip.broadcasterName.trim().isEmpty
+      ? clip.broadcasterId
+      : clip.broadcasterName;
+  return Uri(
+    pathSegments: ['', 'profile', login],
+    queryParameters: {'userId': clip.broadcasterId},
+  ).toString();
+}
+
 class StreamCard extends StatelessWidget {
   const StreamCard({super.key, required this.stream});
 
@@ -599,6 +622,12 @@ class StreamCard extends StatelessWidget {
           label: streamCardSemanticsLabel(stream),
           // One announcement for the tap target — skip nested LIVE chip noise.
           excludeSemantics: true,
+          customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+            const CustomSemanticsAction(label: 'Watch'): () =>
+                _openWatch(context),
+            const CustomSemanticsAction(label: 'Profile'): () =>
+                _openProfile(context),
+          },
           child: Dismissible(
             key: swipeKey,
             // Navigate only — never remove the card from the feed.
@@ -793,10 +822,19 @@ class ClipCard extends StatelessWidget {
 
   final TwitchClip clip;
 
+  void _openWatch(BuildContext context) {
+    context.push(clipCardWatchPath(clip));
+  }
+
+  void _openProfile(BuildContext context) {
+    context.push(clipCardProfilePath(clip));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final views = formatViewers(clip.viewCount);
+    final swipeKey = ValueKey('clip-card-swipe-${clip.id}');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -805,60 +843,84 @@ class ClipCard extends StatelessWidget {
           button: true,
           label: clipCardSemanticsLabel(clip),
           excludeSemantics: true,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              final uri = Uri(
-                path: '/clip/${clip.id}',
-                queryParameters: {
-                  'title': clip.title,
-                  'login': clip.broadcasterName,
-                },
-              );
-              context.push(uri.toString());
+          customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+            const CustomSemanticsAction(label: 'Watch'): () =>
+                _openWatch(context),
+            const CustomSemanticsAction(label: 'Profile'): () =>
+                _openProfile(context),
+          },
+          child: Dismissible(
+            key: swipeKey,
+            // Navigate only — never remove the card from the feed.
+            confirmDismiss: (direction) async {
+              HapticFeedback.lightImpact();
+              if (direction == DismissDirection.startToEnd) {
+                _openProfile(context);
+              } else {
+                _openWatch(context);
+              }
+              return false;
             },
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: clip.sizedThumbnail(),
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(
-                        color: theme.colorScheme.surfaceContainerHigh,
+            background: _StreamCardSwipeBackground(
+              alignment: Alignment.centerLeft,
+              color: theme.colorScheme.primaryContainer,
+              icon: Icons.person_outline,
+              label: 'Profile',
+              foreground: theme.colorScheme.onPrimaryContainer,
+            ),
+            secondaryBackground: _StreamCardSwipeBackground(
+              alignment: Alignment.centerRight,
+              color: theme.colorScheme.primary,
+              icon: Icons.play_arrow,
+              label: 'Watch',
+              foreground: theme.colorScheme.onPrimary,
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _openWatch(context),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl: clip.sizedThumbnail(),
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => Container(
+                          color: theme.colorScheme.surfaceContainerHigh,
+                        ),
+                        errorWidget: (_, _, _) => Container(
+                          color: theme.colorScheme.surfaceContainerHigh,
+                          child: const Icon(Icons.broken_image_outlined),
+                        ),
                       ),
-                      errorWidget: (_, _, _) => Container(
-                        color: theme.colorScheme.surfaceContainerHigh,
-                        child: const Icon(Icons.broken_image_outlined),
-                      ),
-                    ),
-                    Positioned(
-                      left: 10,
-                      bottom: 10,
-                      child: _Chip(
-                        color: Colors.black87,
-                        child: Text(
-                          'CLIP · $views',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                      Positioned(
+                        left: 10,
+                        bottom: 10,
+                        child: _Chip(
+                          color: Colors.black87,
+                          child: Text(
+                            'CLIP · $views',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const Positioned(
-                      right: 10,
-                      bottom: 10,
-                      child: Icon(
-                        Icons.play_circle_fill,
-                        color: Colors.white,
-                        size: 36,
+                      const Positioned(
+                        right: 10,
+                        bottom: 10,
+                        child: Icon(
+                          Icons.play_circle_fill,
+                          color: Colors.white,
+                          size: 36,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

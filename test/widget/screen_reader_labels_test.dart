@@ -4,6 +4,7 @@ import 'package:nice_tv/features/chat/data/badge_catalog.dart';
 import 'package:nice_tv/features/chat/data/irc_message.dart';
 import 'package:nice_tv/features/chat/presentation/chat_panel.dart';
 import 'package:nice_tv/features/emotes/data/emote.dart';
+import 'package:nice_tv/features/home/data/twitch_clip.dart';
 import 'package:nice_tv/features/home/data/twitch_stream.dart';
 import 'package:nice_tv/features/home/presentation/home_screen.dart';
 import 'package:nice_tv/features/watch/presentation/watch_screen.dart';
@@ -105,6 +106,31 @@ void main() {
       expect(
         streamCardSemanticsLabel(stream),
         'NiceHost. Friday chill. Just Chatting. Live, 1.2K viewers',
+      );
+    });
+  });
+
+  group('home clip card semantics', () {
+    test('builds a single channel/title/clip label', () {
+      final clip = TwitchClip(
+        id: 'clip-1',
+        url: 'https://clips.twitch.tv/clip-1',
+        embedUrl: 'https://clips.twitch.tv/embed?clip=clip-1',
+        broadcasterId: 'u1',
+        broadcasterName: 'NiceHost',
+        creatorName: 'Clipper',
+        videoId: 'v1',
+        gameId: '509658',
+        title: 'Friday clip',
+        viewCount: 42,
+        createdAt: DateTime.utc(2026, 12, 3),
+        thumbnailUrl: 'https://example.com/{width}x{height}.jpg',
+        duration: 30,
+      );
+
+      expect(
+        clipCardSemanticsLabel(clip),
+        'NiceHost. Friday clip. Clip, 42 views',
       );
     });
   });
