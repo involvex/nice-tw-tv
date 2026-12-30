@@ -27,6 +27,7 @@ lib/
 │   ├── auth/                    # Authentication (OAuth)
 │   ├── chat/                    # IRC chat
 │   ├── emotes/                  # Emote handling (BTTV, FFZ, 7TV)
+│   ├── history/                 # Watch history
 │   ├── home/                    # Home feed & categories
 │   ├── notifications/           # Notifications
 │   ├── profile/                 # Channel profiles
@@ -36,8 +37,23 @@ lib/
 │   └── watch/                   # Live stream watching
 test/
 ├── unit/                        # Unit tests
-└── widget_test.dart             # Widget tests
+├── widget/                      # Widget tests
+└── widget_test.dart             # Smoke widget test
 ```
+
+## Current features (through v1.11)
+
+- Frontpage live, following, and clips feeds with infinite scroll, sort/filter, language, hide-mature, and category chips
+- Category browse and category autoplay (`/category/:id`, `/category/:id/autoplay`)
+- Search (live channels + categories) with recent-search history
+- Channel profiles: panels, schedule, clips, similar streams, follow/unfollow, share
+- Watch via Twitch embed (default) or experimental native HLS; quality, speed, theater mode, chat placement, layout profiles
+- VOD shelf, chapters, resume, continue watching, playback handoff, mini player, Android + iOS PiP
+- History screen with search and swipe-to-remove
+- IRC chat: badges, replies, user cards, search, blocks, timeout/ban, persisted history, emotes, 7TV live updates
+- Notifications: poll + EventSub, local OS alerts with sound/vibration, quiet hours, mutes, inbox
+- Multi-account switcher, settings export/import, high-contrast theme
+- Card gestures and screen-reader labels/custom actions
 
 ## Layers
 

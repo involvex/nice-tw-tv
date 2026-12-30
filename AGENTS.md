@@ -563,7 +563,7 @@ flutter run
 
 ## Current work
 
-- `v1.10.0` is released (JDK 21 CI fix landed; signed APKs published). Draft PR on `cursor/card-gesture-parity-1.11-6c36` ships v1.11.0 card-gesture parity. After merge, tag `v1.11.0` so release CI can publish signed embed-only APKs.
+- Point at root `Roadmap.md`. `v1.11.0` is merged and tagged. Next batch is v1.12 "Foundations & small wins" (PR CI, docs truth pass, settings/chat small wins, live uptime). Ship via `cursor/*` draft PRs; do not commit to `main`.
 
 ---
 

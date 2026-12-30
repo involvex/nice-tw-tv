@@ -22,7 +22,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 
 ## Features
 
-- Twitch frontpage: popular live streams + following feed with infinite scroll
+- Twitch frontpage: popular live streams + following feed + clips feed with infinite scroll
 - Stream- and clip-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic; history swipe-to-remove with Undo
 - Card feed ↔ fullscreen autoplay swipe toggle
 - Search (live channels + categories), channel profiles (panels, schedule, clips)
