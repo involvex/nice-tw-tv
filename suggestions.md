@@ -24,6 +24,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 - **iOS Picture-in-Picture (1.8)** — embed player PiP on iOS through `PipChannel` / `PipService` (same Watch menu and auto-enter path as Android).
 - **Live-alert sound & vibration (1.9)** — Settings toggles; Android channel ids versioned by sound/vibration flags.
 - **Stream-card swipe + haptics (1.10)** — home thumbnail swipe left → Watch, swipe right → profile (navigate-only); haptic on those swipes and chat long-press reply.
+- **Card-gesture parity (1.11)** — clip-card swipe left → play / swipe right → profile; history swipe-to-remove with Undo; TalkBack Watch/Profile custom actions; bottom-nav selection haptic.
 
 ---
 
@@ -176,7 +177,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 - `lib/features/watch/presentation/native_hls_player.dart`
 
 ### 7.3 3D Touch / Haptic Feedback
-**Status:** Partial in 1.10 — `HapticFeedback` on stream-card swipe actions and chat long-press reply. Broader tap haptics remain optional.
+**Status:** Implemented through 1.11 — `HapticFeedback` on stream/clip-card swipe actions, chat long-press reply, and bottom-nav tab changes. Broader tap haptics remain optional.
 
 ---
 
@@ -206,7 +207,7 @@ A curated set of features that can be implemented on top of the current Nice TV 
 **Status:** Already implemented.
 
 ### 9.3 Swipe Actions on Stream Cards
-**Status:** Implemented in 1.10 — swipe left opens Watch, swipe right opens profile; card is never dismissed from the feed.
+**Status:** Implemented in 1.10 for live cards and 1.11 for clip cards — swipe left opens Watch, swipe right opens profile; card is never dismissed from the feed. TalkBack custom actions expose the same Watch / Profile shortcuts.
 **Affected files:**
 - `lib/features/home/presentation/home_screen.dart`
 
@@ -265,4 +266,4 @@ A curated set of features that can be implemented on top of the current Nice TV 
 
 ---
 
-*Last updated: 2026-12-09 (1.10 stream-card swipe + haptics)*
+*Last updated: 2026-12-30 (1.11 card-gesture parity)*

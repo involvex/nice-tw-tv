@@ -563,7 +563,7 @@ flutter run
 
 ## Current work
 
-- `v1.10.0` is tagged on `main` but the release workflow failed: AGP 9.3.1 `lintVitalAnalyzeRelease` crashes on JDK 17 (`List.removeLast()`). Branch `cursor/fix-release-jdk-21-6c36` switches the release workflow to JDK 21. After that lands, retag or ship a follow-up tag so signed APKs can publish.
+- `v1.10.0` is released (JDK 21 CI fix landed; signed APKs published). Draft PR on `cursor/card-gesture-parity-1.11-6c36` ships v1.11.0 card-gesture parity. After merge, tag `v1.11.0` so release CI can publish signed embed-only APKs.
 
 ---
 
@@ -584,3 +584,5 @@ flutter run
 - OAuth app-token / refresh uses Cloudflare Worker `https://nice-tv-token-proxy.involvex.workers.dev` so `SECRET` never ships in release APKs
 - Store listing assets live under `fastlane/metadata/android/` (e.g. `en-US/images/phoneScreenshots/`)
 - Pin `material_ui` in `pubspec.yaml` (currently `^1.13.0`); do not leave it as `any`
+- Helix clips have `broadcaster_id` and `broadcaster_name` only; profile lookup prefers user id when both id and login are passed
+- Clip-card swipe keys are `clip-card-swipe-<id>`; history dismiss keys are `history-card-<login>-<watchedAt ISO>`

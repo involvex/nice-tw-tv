@@ -10,6 +10,17 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-30
+
+### Added
+- Clip-card swipe shortcuts: swipe left (or tap) to play, swipe right for the channel profile — card stays in the feed
+- History cards swipe left to remove a single entry, with Undo
+- TalkBack / VoiceOver custom actions on live and clip cards for Watch and Profile
+- Light haptic on bottom-nav tab changes and Live-tab re-tap
+
+### Changed
+- Channel profile lookup prefers Helix user id when both id and login are supplied (clip cards pass display names)
+
 ## [1.10.0] - 2026-12-26
 
 ### Added
