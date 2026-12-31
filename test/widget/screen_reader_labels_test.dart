@@ -64,6 +64,39 @@ void main() {
 
       expect(find.bySemanticsLabel('Viewer: Hello world'), findsOneWidget);
     });
+
+    testWidgets('ChatMessageTile exposes a Copy message custom action', (
+      tester,
+    ) async {
+      final message = ChatMessage(
+        id: 'm1',
+        channel: 'chan',
+        login: 'viewer',
+        displayName: 'Viewer',
+        message: 'Hello world',
+        color: '#FF0000',
+        isAction: false,
+        timestamp: DateTime.utc(2026, 12, 3),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ChatMessageTile(
+              message: message,
+              catalog: EmoteCatalog(),
+              badges: BadgeCatalog(),
+              fontSize: 14,
+            ),
+          ),
+        ),
+      );
+
+      final semantics = tester.getSemantics(
+        find.bySemanticsLabel('Viewer: Hello world'),
+      );
+      expect(semantics.getSemanticsData().customSemanticsActionIds, isNotEmpty);
+    });
   });
 
   group('watch mute control semantics', () {
