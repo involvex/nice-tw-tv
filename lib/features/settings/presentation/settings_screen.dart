@@ -13,6 +13,7 @@ import 'package:nice_tv/features/settings/data/settings_controller.dart';
 import 'package:nice_tv/features/settings/data/settings_export.dart';
 import 'package:nice_tv/features/settings/presentation/about_section.dart';
 import 'package:nice_tv/features/settings/presentation/blocked_users_section.dart';
+import 'package:share_plus/share_plus.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -627,6 +628,23 @@ class SettingsScreen extends ConsumerWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () async {
+                    final payload = buildExportPayload(
+                      ref.read(settingsControllerProvider),
+                    );
+                    await SharePlus.instance.share(ShareParams(text: payload));
+                  },
+                  icon: const Icon(Icons.share_outlined),
+                  label: const Text('Share'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
                     final data = await Clipboard.getData('text/plain');
                     final text = data?.text;
                     final restored = text == null
@@ -660,6 +678,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             'Export copies your settings as JSON to the clipboard. '
+            'Share opens the system share sheet with the same JSON. '
             'Import reads a JSON payload from the clipboard and applies it.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
