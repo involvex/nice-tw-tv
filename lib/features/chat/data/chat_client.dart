@@ -429,6 +429,21 @@ class ChatController extends Notifier<ChatConnectionState> {
       historical: true,
     );
   }
+
+  Future<void> clearSavedHistory() async {
+    final store = ChatHistoryStore(ref.read(sharedPreferencesProvider));
+    if (_channel != null) {
+      await store.clear(_channel!);
+    } else {
+      await store.clearAll();
+    }
+    state = state.copyWith(messages: const [], historical: false);
+  }
+
+  Future<void> clearAllSavedHistory() async {
+    await ChatHistoryStore(ref.read(sharedPreferencesProvider)).clearAll();
+    state = state.copyWith(messages: const [], historical: false);
+  }
 }
 
 final chatControllerProvider =

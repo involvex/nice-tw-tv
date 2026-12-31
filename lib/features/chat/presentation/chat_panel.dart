@@ -443,6 +443,19 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Clear chat history',
+                  onPressed: () async {
+                    await ref
+                        .read(chatControllerProvider.notifier)
+                        .clearSavedHistory();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Chat history cleared')),
+                    );
+                  },
+                  icon: const Icon(Icons.delete_outline),
+                ),
+                IconButton(
                   tooltip: 'Emotes',
                   onPressed: canSend ? () => _openEmotePicker(catalog) : null,
                   icon: const Icon(Icons.emoji_emotions_outlined),

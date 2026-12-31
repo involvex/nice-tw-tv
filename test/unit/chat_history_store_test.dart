@@ -66,5 +66,30 @@ void main() {
       expect(restored.length, 200);
       expect(restored.first.id, 'm50');
     });
+
+    test('clear removes one channel and leaves others', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final store = ChatHistoryStore(prefs);
+      await store.write('chan', [msg('1')]);
+      await store.write('other', [msg('2')]);
+
+      await store.clear('chan');
+      expect(store.read('chan'), isEmpty);
+      expect(store.read('other').map((m) => m.id), ['2']);
+    });
+
+    test('clearAll removes chat keys and keeps unrelated prefs', () async {
+      SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
+      final prefs = await SharedPreferences.getInstance();
+      final store = ChatHistoryStore(prefs);
+      await store.write('chan', [msg('1')]);
+      await store.write('other', [msg('2')]);
+
+      await store.clearAll();
+      expect(store.read('chan'), isEmpty);
+      expect(store.read('other'), isEmpty);
+      expect(prefs.getString('theme_mode'), 'dark');
+    });
   });
 }

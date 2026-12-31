@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/core/storage/app_storage.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
+import 'package:nice_tv/features/chat/data/chat_client.dart';
 import 'package:nice_tv/features/notifications/data/local_push_service.dart';
 import 'package:nice_tv/features/notifications/data/muted_channels_store.dart';
 import 'package:nice_tv/features/notifications/data/notifications_inbox.dart';
@@ -237,6 +238,47 @@ class SettingsScreen extends ConsumerWidget {
                       .setChatFontFamily(value);
                 },
               ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) {
+                    return AlertDialog(
+                      title: const Text('Clear chat history?'),
+                      content: const Text(
+                        'This deletes saved chat messages for every channel '
+                        'on this device.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(true),
+                          child: const Text('Clear'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+                if (confirmed != true) return;
+                await ref
+                    .read(chatControllerProvider.notifier)
+                    .clearAllSavedHistory();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Chat history cleared')),
+                );
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Clear chat history'),
             ),
           ),
           const SizedBox(height: 8),
