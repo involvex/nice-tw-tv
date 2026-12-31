@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:nice_tv/core/build_flags.dart';
 import 'package:nice_tv/core/storage/app_storage.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
+import 'package:nice_tv/features/notifications/data/local_push_service.dart';
 import 'package:nice_tv/features/notifications/data/muted_channels_store.dart';
+import 'package:nice_tv/features/notifications/data/notifications_inbox.dart';
 import 'package:nice_tv/features/settings/data/layout_profile.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
 import 'package:nice_tv/features/settings/data/settings_export.dart';
@@ -426,6 +428,45 @@ class SettingsScreen extends ConsumerWidget {
                   .setLiveAlertVibration(value);
             },
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                final push = ref.read(localPushServiceProvider);
+                final allowed = await push.ensurePermission();
+                if (!allowed) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Notification permission is required to send a test alert',
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                await push.showWentLive(
+                  LiveNotificationItem(
+                    id: 'nice-tv-test-alert',
+                    userId: '0',
+                    userLogin: 'nice_tv',
+                    userName: 'Nice TV',
+                    title: 'Test live alert',
+                    gameName: 'Nice TV',
+                    wentLiveAt: DateTime.now(),
+                  ),
+                  playSound: settings.liveAlertSound,
+                  enableVibration: settings.liveAlertVibration,
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Test alert sent')),
+                );
+              },
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Send test alert'),
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -623,6 +664,44 @@ class SettingsScreen extends ConsumerWidget {
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) {
+                  return AlertDialog(
+                    title: const Text('Reset settings?'),
+                    content: const Text(
+                      'This restores theme, chat, playback, and notification '
+                      'settings to their defaults. Accounts, watch history, '
+                      'and layout profiles are not changed.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: const Text('Reset'),
+                      ),
+                    ],
+                  );
+                },
+              );
+              if (confirmed != true) return;
+              await ref
+                  .read(settingsControllerProvider.notifier)
+                  .applySettings(AppSettings.defaults);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Settings reset to defaults')),
+              );
+            },
+            icon: const Icon(Icons.restart_alt),
+            label: const Text('Reset settings'),
           ),
           const SizedBox(height: 24),
           const AboutSection(),
