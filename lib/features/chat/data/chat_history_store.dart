@@ -32,4 +32,19 @@ class ChatHistoryStore {
     final encoded = jsonEncode(kept.map((m) => m.toJson()).toList());
     await _prefs.setString(_keyFor(channel), encoded);
   }
+
+  Future<void> clear(String channel) async {
+    await _prefs.remove(_keyFor(channel));
+  }
+
+  /// Removes only `chat_history_*` keys. Other preferences stay intact.
+  Future<void> clearAll() async {
+    final keys = _prefs
+        .getKeys()
+        .where((key) => key.startsWith('chat_history_'))
+        .toList();
+    for (final key in keys) {
+      await _prefs.remove(key);
+    }
+  }
 }
