@@ -1,10 +1,10 @@
 site_name: Nice TV
-site_url: https://<your-org>.github.io/nice-tw-tv/
+site_url: https://involvex.github.io/nice-tw-tv/
 site_description: Modern Android-first Twitch client built with Flutter
 site_author: Nice TV Contributors
 
-repo_name: <your-org>/nice-tw-tv
-repo_url: https://github.com/<your-org>/nice-tw-tv
+repo_name: involvex/nice-tw-tv
+repo_url: https://github.com/involvex/nice-tw-tv
 edit_uri: edit/main/docs/
 
 theme:
@@ -41,6 +41,7 @@ nav:
   - Contributing: contributing.md
   - Build & Release: build-and-release.md
   - Troubleshooting: troubleshooting.md
+  - Roadmap: roadmap.md
   - Changelog: changelog.md
 
 markdown_extensions:
@@ -59,4 +60,4 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/<your-org>/nice-tw-tv
+      link: https://github.com/involvex/nice-tw-tv

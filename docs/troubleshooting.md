@@ -140,7 +140,7 @@ flutter doctor -v
 
 ## Still Stuck?
 
-- Search [existing issues](https://github.com/<your-org>/nice-tw-tv/issues)
+- Search [existing issues](https://github.com/involvex/nice-tw-tv/issues)
 - Open a new issue with:
   - Flutter/Dart version (`flutter --version`)
   - Device/OS info

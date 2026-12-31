@@ -1,5 +1,7 @@
 # Nice TV — Feature Suggestions
 
+> **Archive.** Features already implemented through v1.11 are listed here. The source of truth for upcoming work is [`Roadmap.md`](Roadmap.md).
+
 A curated set of features that can be implemented on top of the current Nice TV codebase. Each item includes rationale, affected areas, and a rough priority.
 
 ---

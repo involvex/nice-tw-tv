@@ -18,7 +18,7 @@ This guide will help you set up the Nice TV project locally for development.
 ## Clone the Repository
 
 ```bash
-git clone https://github.com/<your-org>/nice-tw-tv.git
+git clone https://github.com/involvex/nice-tw-tv.git
 cd nice-tw-tv
 ```
 
