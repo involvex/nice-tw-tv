@@ -11,6 +11,7 @@ import 'package:nice_tv/features/home/data/helix_repository.dart';
 import 'package:nice_tv/features/notifications/data/notifications_inbox.dart';
 import 'package:nice_tv/features/watch/data/player_overlay_controller.dart';
 import 'package:nice_tv/features/watch/presentation/mini_player.dart';
+import 'package:nice_tv/features/home/data/live_uptime.dart';
 import 'package:nice_tv/features/home/data/twitch_clip.dart';
 import 'package:nice_tv/features/home/data/twitch_stream.dart';
 import 'package:nice_tv/features/home/presentation/autoplay_feed.dart';
@@ -541,13 +542,14 @@ String formatViewers(int count) {
 }
 
 /// Single TalkBack label for a live stream card (channel, title, game, viewers).
-String streamCardSemanticsLabel(TwitchStream stream) {
+String streamCardSemanticsLabel(TwitchStream stream, {DateTime? now}) {
   final viewers = formatViewers(stream.viewerCount);
   final parts = <String>[
     stream.userName,
     if (stream.title.isNotEmpty) stream.title,
     if (stream.gameName.isNotEmpty) stream.gameName,
     'Live, $viewers viewers',
+    formatLiveUptime(stream.startedAt, now: now),
   ];
   return parts.join('. ');
 }
@@ -681,7 +683,7 @@ class StreamCard extends StatelessWidget {
                         child: _Chip(
                           color: NiceTvColors.of(context).liveBadge,
                           child: Text(
-                            'LIVE · $viewers',
+                            'LIVE · $viewers · ${formatLiveUptime(stream.startedAt)}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: NiceTvColors.of(context).onLiveBadge,
                               fontWeight: FontWeight.w700,
