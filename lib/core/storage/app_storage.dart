@@ -163,6 +163,8 @@ class SettingsStorage {
   static const chatTimestampsKey = 'chat_timestamps';
   static const maskLinksKey = 'mask_links';
   static const autoAdvanceNextKey = 'auto_advance_next';
+  static const autoEnterPipKey = 'auto_enter_pip';
+  static const keepScreenOnKey = 'keep_screen_on';
 
   String get themeMode => _prefs.getString(themeModeKey) ?? 'system';
 
@@ -274,4 +276,14 @@ class SettingsStorage {
 
   Future<void> setAutoAdvanceNext(bool value) =>
       _prefs.setBool(autoAdvanceNextKey, value);
+
+  bool get autoEnterPip => _prefs.getBool(autoEnterPipKey) ?? true;
+
+  Future<void> setAutoEnterPip(bool value) =>
+      _prefs.setBool(autoEnterPipKey, value);
+
+  bool get keepScreenOn => _prefs.getBool(keepScreenOnKey) ?? true;
+
+  Future<void> setKeepScreenOn(bool value) =>
+      _prefs.setBool(keepScreenOnKey, value);
 }

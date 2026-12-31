@@ -1,6 +1,6 @@
 # Nice TV — Roadmap
 
-> **Status:** Forward-looking roadmap, reviewed against the codebase at **v1.12.0 (1.12.0+17)** on 2026-12-31.
+> **Status:** Forward-looking roadmap, reviewed against the codebase at **v1.13.0 (1.13.0+18)** on 2026-12-31.
 > `suggestions.md` is an audit of already-implemented features through v1.11; this file is the plan for what comes next.
 
 ## How to read this
@@ -59,58 +59,14 @@ Audited in `suggestions.md` and confirmed in code:
 
 ---
 
-## Now — v1.13 "Watch & Chat quality of life"
+## Shipped in v1.13
 
-Theme: the two most-used surfaces. All embed-compatible; one optional dependency.
-
-### 10. Sleep timer in Watch
-- **Size:** M · **Dep:** none
-- **Scope:** Watch menu entry with Off / 15 min / 30 min / 60 min / End of video. Countdown shown in the player overlay; on expiry pause playback
-  (embed `pause()`, native pause) and optionally close. Cancel on dispose.
-- **Constraint verified:** the embed JS bridge exposes `NiceTvPause` / `NiceTvPlay`, and `TwitchEmbedPlayer` already has `pause()`/`play()`.
-  **Clips** use `Twitch.Embed` where pause/play are no-ops in `twitch_player.html` — for clips the timer must end by navigating back, not pausing.
-- **Done when:** widget test with a fake timer covers scheduling/cancel; on-device: 1-minute test timer pauses a live/VOD embed.
-
-### 11. Orientation lock toggle in Watch
-- **Size:** S · **Dep:** none
-- **Scope:** button in player controls to cycle Auto → Landscape → Portrait using `SystemChrome.setPreferredOrientations`; restore `portraitUp` on dispose.
-- **Done when:** orientation changes on device; leaving Watch restores default; no analyzer warnings (`dart:io`-free via `SystemChrome`).
-
-### 12. Keep screen on while watching
-- **Size:** S · **Dep:** `wakelock_plus` (or equivalent)
-- **Scope:** setting "Keep screen on while watching" (Stream section, default on) applied while a Watch screen is mounted; uses the Android window flag (no permission).
-- **Done when:** APK size check in release CI stays ≤ 30 MB; screen stays awake in Watch and times out normally elsewhere.
-- **Verified hooks:** no wakelock handling today; `AndroidManifest.xml` has only INTERNET + POST_NOTIFICATIONS.
-
-### 13. "Auto-enter Picture-in-Picture" setting
-- **Size:** S · **Dep:** none
-- **Scope:** add `autoEnterPip` (default true) to `AppSettings`, `SettingsStorage`, `settings_export.dart`, and the Stream section; `_updateAutoPip` in `watch_screen.dart` reads it.
-- **Done when:** toggling off and leaving Watch on a live stream does not auto-enter PiP; export/import round-trips the field (unit test).
-- **Verified hooks:** `_updateAutoPip(enabled: _isLiveWatch)` currently hardcodes live-only behavior; `PipService.setAutoEnter` exists.
-
-### 14. Chat input: 500-character limit + counter
-- **Size:** S · **Dep:** none
-- **Scope:** enforce Twitch's 500-char limit in the chat composer (`maxLength` or controller clamp), show remaining count near the limit, keep newline behavior for multi-line input.
-- **Done when:** widget test: pasting 600 chars is clamped to 500; counter appears at > 400.
-- **Verified hooks:** `chat_panel.dart` composer `TextField` has no `maxLength` today.
-
-### 15. Slow-mode cooldown indicator
-- **Size:** M · **Dep:** none
-- **Scope:** carry the slow-mode seconds from the ROOMSTATE tag (currently only `RoomState.slow` bool is parsed) and count down after sending;
-  disable Send and show remaining time while cooling down. Keep server errors visible.
-- **Done when:** unit tests for `RoomState` slow-seconds parsing; widget test disables Send during cooldown.
-- **Verified hooks:** `irc_message.dart` `RoomState` has `slow`/`followersOnly`/etc. booleans and `fromIrcTags`; `chat_client.dart` handles ROOMSTATE.
-
-### 16. Emote picker: Recent + Favorites tabs
-- **Size:** M · **Dep:** none
-- **Scope:** new `EmoteRecentsStore` (SharedPreferences) recording emote key + provider on send; "Recent" and "Favorites" tabs added to `EmotePickerSheet`;
-  star toggle on emotes; cap lists (e.g. 24 recents, 100 favorites).
-- **Done when:** store unit tests; picker widget test shows tabs; sending an emote updates Recent.
-- **Verified hooks:** `EmotePickerSheet` already uses a `TabController` over providers; `emote.dart` has provider-qualified keys.
+- Watch: sleep timer (including a 1-minute option), orientation lock, keep screen on, auto-enter PiP setting
+- Chat: 500-character composer limit + counter, slow-mode cooldown, emote Recent/Favorites tabs
 
 ---
 
-## Next — v1.14 "Discovery & personalization"
+## Now — v1.14 "Discovery & personalization"
 
 Theme: less noise, more control, working offline.
 
@@ -202,4 +158,4 @@ Grounded in code/API limits — do not plan around these without new evidence:
 
 ---
 
-*Maintained alongside `suggestions.md` (archive). Baseline: v1.12.0.*
+*Maintained alongside `suggestions.md` (archive). Baseline: v1.13.0.*

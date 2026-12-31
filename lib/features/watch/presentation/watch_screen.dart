@@ -19,11 +19,15 @@ import 'package:nice_tv/features/watch/data/playback_handoff.dart';
 import 'package:nice_tv/features/watch/data/pip_service.dart';
 import 'package:nice_tv/features/watch/data/mini_player_player_provider.dart';
 import 'package:nice_tv/features/watch/data/player_overlay_controller.dart';
+import 'package:nice_tv/features/watch/data/sleep_timer.dart';
+import 'package:nice_tv/features/watch/data/watch_orientation.dart';
 import 'package:nice_tv/features/watch/presentation/native_hls_player.dart';
 import 'package:nice_tv/features/watch/presentation/playback_handoff_overlay.dart';
+import 'package:nice_tv/features/watch/presentation/sleep_timer_overlay.dart';
 import 'package:nice_tv/features/watch/presentation/twitch_embed_player.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class WatchScreen extends ConsumerStatefulWidget {
   const WatchScreen({
@@ -75,6 +79,8 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
   bool _handoffTriggered = false;
   List<TwitchStream> _handoffStreams = const [];
   TwitchVod? _handoffVod;
+  var _orientationLock = WatchOrientationLock.auto;
+  late final SleepTimerController _sleepTimer;
 
   @override
   void didChangeDependencies() {
@@ -113,7 +119,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
 
   @override
   void didPopNext() {
-    _updateAutoPip(enabled: true);
+    _updateAutoPip(enabled: _isLiveWatch);
   }
 
   @override
@@ -198,12 +204,36 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     }
     _scheduleHistory();
     _schedulePositionSave();
+    _sleepTimer = SleepTimerController(
+      onTick: () {
+        if (mounted) setState(() {});
+      },
+      onExpire: () {
+        // ignore: discarded_futures
+        _onSleepTimerExpired();
+      },
+    );
+    // ignore: discarded_futures
+    applyWatchOrientation(_orientationLock);
+    _applyKeepScreenOn(ref.read(settingsControllerProvider).keepScreenOn);
+  }
+
+  void _applyKeepScreenOn(bool enabled) {
+    // ignore: discarded_futures
+    enabled ? WakelockPlus.enable() : WakelockPlus.disable();
+  }
+
+  Future<void> _cycleOrientationLock() async {
+    final next = _orientationLock.next;
+    setState(() => _orientationLock = next);
+    await applyWatchOrientation(next);
   }
 
   bool get _isLiveWatch => widget.vodId == null && widget.clipId == null;
 
   void _updateAutoPip({required bool enabled}) {
-    if (!_isLiveWatch) {
+    final autoEnter = ref.read(settingsControllerProvider).autoEnterPip;
+    if (!_isLiveWatch || !autoEnter) {
       // ignore: discarded_futures
       PipService.setAutoEnter(false);
       return;
@@ -215,12 +245,85 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
   @override
   void dispose() {
     _updateAutoPip(enabled: false);
+    // ignore: discarded_futures
+    restoreWatchOrientation();
     WidgetsBinding.instance.removeObserver(this);
     routeObserver.unsubscribe(this);
     _historyTimer?.cancel();
     _positionTimer?.cancel();
     _uiHideTimer?.cancel();
+    _sleepTimer.dispose();
+    // ignore: discarded_futures
+    WakelockPlus.disable();
     super.dispose();
+  }
+
+  bool get _useNativePlayer {
+    final isClip = widget.clipId != null;
+    final profile = ref
+        .read(layoutProfilesControllerProvider.notifier)
+        .forChannel(widget.channelLogin);
+    final globalBackend = ref.read(playerBackendControllerProvider);
+    final preferredBackend = profile.playerBackend ?? globalBackend;
+    return !BuildFlags.embedOnly &&
+        !isClip &&
+        preferredBackend == PlayerBackend.nativeHls &&
+        !_forceEmbedFallback;
+  }
+
+  Future<void> _pausePlayback() async {
+    if (_useNativePlayer) {
+      await _nativeKey.currentState?.pause();
+    } else {
+      await _embedKey.currentState?.pause();
+    }
+  }
+
+  Future<void> _onSleepTimerExpired() async {
+    if (!mounted) return;
+    if (widget.clipId != null) {
+      if (context.canPop()) {
+        context.pop();
+      }
+      return;
+    }
+    await _pausePlayback();
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Sleep timer ended')));
+  }
+
+  Future<void> _pickSleepTimer() async {
+    final selected = await showModalBottomSheet<SleepTimerChoice>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(title: Text('Sleep timer')),
+              for (final choice in SleepTimerChoice.values)
+                ListTile(
+                  title: Text(choice.label),
+                  trailing: _sleepTimer.choice == choice
+                      ? const Icon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.pop(context, choice),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected == null || !mounted) return;
+    if (selected == SleepTimerChoice.off) {
+      _sleepTimer.cancel();
+    } else {
+      _sleepTimer.start(selected);
+    }
+    setState(() {});
   }
 
   @override
@@ -421,6 +524,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
       setState(() => _activeQuality = event.quality);
     }
     if (event.type == 'ended' || event.type == 'offline') {
+      _sleepTimer.notifyPlaybackEnded();
       _onPlaybackEnded();
     }
   }
@@ -437,6 +541,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
   }
 
   Future<void> _onPlaybackEnded() async {
+    _sleepTimer.notifyPlaybackEnded();
     if (_handoffTriggered || widget.clipId != null) return;
     _handoffTriggered = true;
     if (!mounted) return;
@@ -682,6 +787,18 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
         const StreamerLayoutProfile();
     final globalBackend = ref.watch(playerBackendControllerProvider);
     final settings = ref.watch(settingsControllerProvider);
+    ref.listen(settingsControllerProvider.select((s) => s.autoEnterPip), (
+      previous,
+      next,
+    ) {
+      _updateAutoPip(enabled: _isLiveWatch);
+    });
+    ref.listen(settingsControllerProvider.select((s) => s.keepScreenOn), (
+      previous,
+      next,
+    ) {
+      _applyKeepScreenOn(next);
+    });
     final preferredBackend = profile.playerBackend ?? globalBackend;
     final isClip = widget.clipId != null;
     final useNative =
@@ -758,6 +875,18 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                 },
                 onOpenStream: _openHandoffStream,
                 onOpenVod: _openHandoffVod,
+              ),
+            if (_sleepTimer.overlayLabel != null)
+              Positioned(
+                top: 8,
+                left: 8,
+                child: SleepTimerOverlay(
+                  label: _sleepTimer.overlayLabel!,
+                  onCancel: () {
+                    _sleepTimer.cancel();
+                    setState(() {});
+                  },
+                ),
               ),
           ],
         ),
@@ -958,6 +1087,33 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                         ),
                       ),
                       PopupMenuItem(
+                        value: 'orientation',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.screen_rotation_outlined,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(_orientationLock.semanticsLabel),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'sleep',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.bedtime_outlined, size: 20),
+                            const SizedBox(width: 12),
+                            Text(
+                              _sleepTimer.isActive
+                                  ? 'Sleep timer: ${_sleepTimer.choice.label}'
+                                  : 'Sleep timer',
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
                         value: 'layout',
                         child: Row(
                           children: [
@@ -1014,6 +1170,10 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                             _uiHidden = false;
                           }
                         });
+                      } else if (value == 'orientation') {
+                        await _cycleOrientationLock();
+                      } else if (value == 'sleep') {
+                        await _pickSleepTimer();
                       } else if (value.startsWith('quality_')) {
                         final q = value.substring('quality_'.length);
                         await _setQuality(q);

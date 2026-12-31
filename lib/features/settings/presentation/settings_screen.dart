@@ -302,6 +302,32 @@ class SettingsScreen extends ConsumerWidget {
                   .setAutoAdvanceNext(value);
             },
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Auto-enter Picture-in-Picture'),
+            subtitle: const Text(
+              'When leaving a live Watch screen, enter system PiP if supported',
+            ),
+            value: settings.autoEnterPip,
+            onChanged: (value) {
+              ref
+                  .read(settingsControllerProvider.notifier)
+                  .setAutoEnterPip(value);
+            },
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Keep screen on while watching'),
+            subtitle: const Text(
+              'Prevent the screen from sleeping on the Watch screen',
+            ),
+            value: settings.keepScreenOn,
+            onChanged: (value) {
+              ref
+                  .read(settingsControllerProvider.notifier)
+                  .setKeepScreenOn(value);
+            },
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Default quality'),

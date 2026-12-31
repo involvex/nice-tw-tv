@@ -10,6 +10,17 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-31
+
+### Added
+- Sleep timer in Watch (1 / 15 / 30 / 60 minutes, or end of video) with a player overlay countdown
+- Orientation lock on Watch: Auto, Landscape, or Portrait, restored when leaving Watch
+- Keep screen on while watching (default on)
+- Auto-enter Picture-in-Picture setting (default on)
+- Chat composer 500-character limit with a remaining-count near the cap
+- Slow-mode cooldown that disables Send and shows remaining seconds
+- Emote picker Recent and Favorites tabs, with long-press to star an emote
+
 ## [1.12.0] - 2026-12-31
 
 ### Added

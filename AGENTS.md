@@ -52,6 +52,7 @@
 - **media_kit_video** (^2.0.1) — Video widget
 - **media_kit_libs_video** (^1.0.7) — Platform-specific libraries
 - **webview_flutter** (^4.14.1) — Twitch embed player
+- **wakelock_plus** (^1.8.2) — Keep screen on while Watch is mounted
 
 ### UI & Theming
 - Bundled **DM Sans** (`assets/fonts/`) — no runtime Google Fonts fetch
@@ -563,7 +564,7 @@ flutter run
 
 ## Current work
 
-- Point at root `Roadmap.md`. v1.12 foundations are merged; release prep is `1.12.0+17`. After merge, tag `v1.12.0` so release CI can publish signed embed-only APKs. Next planned batch is v1.13 Watch & Chat quality of life.
+- Point at root `Roadmap.md`. v1.13 Watch & Chat QoL is implemented on `cursor/watch-chat-qol-1.13` at `1.13.0+18`. After merge, tag `v1.13.0` so release CI can publish signed embed-only APKs. Next planned batch is v1.14 Discovery & personalization.
 
 ---
 

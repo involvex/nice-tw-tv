@@ -203,6 +203,14 @@ class NativeHlsPlayerState extends ConsumerState<NativeHlsPlayer> {
     await _player.setRate(speed);
   }
 
+  Future<void> pause() async {
+    await _player.pause();
+  }
+
+  Future<void> play() async {
+    await _player.play();
+  }
+
   @override
   void dispose() {
     // Flag first so any in-flight _open() bails before touching libmpv.

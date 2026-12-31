@@ -2,7 +2,7 @@
 
 Modern Android-first Twitch client built with Flutter. Clean-room implementation inspired by the architecture of third-party clients like Frosty — not a fork.
 
-## Features (MVP → v1.12)
+## Features (MVP → v1.13)
 
 - Twitch frontpage: popular live streams + following feed + clips feed with infinite scroll and live uptime on cards
 - Stream- and clip-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic; history swipe-to-remove with Undo
@@ -12,11 +12,12 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 - Watch history with search; VOD shelf, chapters, continue watching, and next-archive handoff
 - Live/VOD watch via Twitch embed JS bridge **or** experimental native HLS (quality variants + auto-fallback to embed)
 - Playback handoff when a stream/VOD ends (similar live / next archive + optional auto-advance)
+- Watch sleep timer, orientation lock, keep-screen-on, and auto-enter Picture-in-Picture toggle
 - Android + iOS Picture-in-Picture (embed player) + mini player
 - Per-streamer layout profiles (chat placement, density, split ratio, player, accent/quality)
-- IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, cheer highlighting, persisted history, in-room search, copy message, and clear saved history
+- IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, cheer highlighting, persisted history, in-room search, copy message, clear saved history, 500-character composer limit, and slow-mode cooldown
 - BTTV / FFZ / 7TV emotes + live 7TV set updates
-- Emote autocomplete and tabbed emote picker with search
+- Emote autocomplete and tabbed emote picker with search, Recent, and Favorites
 - Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles, quiet hours, per-channel mutes, inbox, and a test alert (optional remote FCM via worker)
 - Light / dark / high-contrast / system themes with accent customization
 - Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher, settings export/import/share, and reset to defaults

@@ -26,6 +26,8 @@ String buildExportPayload(AppSettings settings) {
     'chatFontSizeScale': settings.chatFontSizeScale,
     'chatFontFamily': settings.chatFontFamily,
     'autoAdvanceNext': settings.autoAdvanceNext,
+    'autoEnterPip': settings.autoEnterPip,
+    'keepScreenOn': settings.keepScreenOn,
   });
 }
 
@@ -58,6 +60,8 @@ AppSettings? parseExportPayload(String raw) {
       liveAlertSound: json['liveAlertSound'] as bool? ?? true,
       liveAlertVibration: json['liveAlertVibration'] as bool? ?? true,
       autoAdvanceNext: json['autoAdvanceNext'] as bool? ?? false,
+      autoEnterPip: json['autoEnterPip'] as bool? ?? true,
+      keepScreenOn: json['keepScreenOn'] as bool? ?? true,
     );
   } on Object {
     return null;

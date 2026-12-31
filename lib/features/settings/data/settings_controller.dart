@@ -28,6 +28,8 @@ class AppSettings {
     this.chatFontSizeScale = 1.0,
     this.chatFontFamily = 'Segoe UI',
     this.autoAdvanceNext = false,
+    this.autoEnterPip = true,
+    this.keepScreenOn = true,
   });
 
   final ThemeMode themeMode;
@@ -51,6 +53,8 @@ class AppSettings {
   final double chatFontSizeScale;
   final String chatFontFamily;
   final bool autoAdvanceNext;
+  final bool autoEnterPip;
+  final bool keepScreenOn;
 
   Color get accent => Color(accentArgb);
 
@@ -84,6 +88,8 @@ class AppSettings {
     double? chatFontSizeScale,
     String? chatFontFamily,
     bool? autoAdvanceNext,
+    bool? autoEnterPip,
+    bool? keepScreenOn,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -107,6 +113,8 @@ class AppSettings {
       chatFontSizeScale: chatFontSizeScale ?? this.chatFontSizeScale,
       chatFontFamily: chatFontFamily ?? this.chatFontFamily,
       autoAdvanceNext: autoAdvanceNext ?? this.autoAdvanceNext,
+      autoEnterPip: autoEnterPip ?? this.autoEnterPip,
+      keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     );
   }
 
@@ -164,6 +172,8 @@ class SettingsController extends Notifier<AppSettings> {
       chatFontSizeScale: storage.chatFontSizeScale,
       chatFontFamily: storage.chatFontFamily,
       autoAdvanceNext: storage.autoAdvanceNext,
+      autoEnterPip: storage.autoEnterPip,
+      keepScreenOn: storage.keepScreenOn,
     );
   }
 
@@ -273,6 +283,16 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(autoAdvanceNext: value);
   }
 
+  Future<void> setAutoEnterPip(bool value) async {
+    await ref.read(settingsStorageProvider).setAutoEnterPip(value);
+    state = state.copyWith(autoEnterPip: value);
+  }
+
+  Future<void> setKeepScreenOn(bool value) async {
+    await ref.read(settingsStorageProvider).setKeepScreenOn(value);
+    state = state.copyWith(keepScreenOn: value);
+  }
+
   Future<void> applySettings(AppSettings next) async {
     final storage = ref.read(settingsStorageProvider);
     await storage.setThemeMode(AppSettings.themeModeToString(next.themeMode));
@@ -298,6 +318,8 @@ class SettingsController extends Notifier<AppSettings> {
     await storage.setChatFontSizeScale(next.chatFontSizeScale);
     await storage.setChatFontFamily(next.chatFontFamily);
     await storage.setAutoAdvanceNext(next.autoAdvanceNext);
+    await storage.setAutoEnterPip(next.autoEnterPip);
+    await storage.setKeepScreenOn(next.keepScreenOn);
     state = next;
   }
 }

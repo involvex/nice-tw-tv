@@ -23,6 +23,8 @@ void main() {
         quietHoursEnd: 6 * 60,
         liveAlertSound: false,
         liveAlertVibration: false,
+        autoEnterPip: false,
+        keepScreenOn: false,
       );
 
       final restored = parseExportPayload(buildExportPayload(settings));
@@ -45,6 +47,8 @@ void main() {
       expect(restored.liveAlertVibration, isFalse);
       expect(restored.chatTimestamps, false);
       expect(restored.maskLinks, false);
+      expect(restored.autoEnterPip, isFalse);
+      expect(restored.keepScreenOn, isFalse);
     });
 
     test('defaults for omitted fields', () {
@@ -61,6 +65,8 @@ void main() {
       expect(restored.quietHoursEnabled, isFalse);
       expect(restored.liveAlertSound, isTrue);
       expect(restored.liveAlertVibration, isTrue);
+      expect(restored.autoEnterPip, isTrue);
+      expect(restored.keepScreenOn, isTrue);
     });
 
     test('returns null for malformed input', () {
@@ -93,6 +99,8 @@ void main() {
       expect(defaults.chatFontSizeScale, 1.0);
       expect(defaults.chatFontFamily, 'Segoe UI');
       expect(defaults.autoAdvanceNext, isFalse);
+      expect(defaults.autoEnterPip, isTrue);
+      expect(defaults.keepScreenOn, isTrue);
     });
 
     test('export payload round-trips defaults', () {
