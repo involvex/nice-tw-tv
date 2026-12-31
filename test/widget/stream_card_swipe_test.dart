@@ -127,6 +127,14 @@ void main() {
     );
   });
 
+  testWidgets('live card chip includes uptime', (tester) async {
+    final stream = _sampleStream();
+    await tester.pumpWidget(_harness(stream));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('LIVE · 1.2K · Live'), findsOneWidget);
+  });
+
   testWidgets('tap still opens watch', (tester) async {
     final stream = _sampleStream();
     await tester.pumpWidget(_harness(stream));

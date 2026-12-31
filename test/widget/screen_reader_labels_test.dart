@@ -104,8 +104,8 @@ void main() {
       );
 
       expect(
-        streamCardSemanticsLabel(stream),
-        'NiceHost. Friday chill. Just Chatting. Live, 1.2K viewers',
+        streamCardSemanticsLabel(stream, now: DateTime.utc(2026, 12, 3, 2, 14)),
+        'NiceHost. Friday chill. Just Chatting. Live, 1.2K viewers. Live 2h 14m',
       );
     });
   });
