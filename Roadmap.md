@@ -1,6 +1,6 @@
 # Nice TV — Roadmap
 
-> **Status:** Forward-looking roadmap, reviewed against the codebase at **v1.11.0 (1.11.0+16)** on 2026-12-31.
+> **Status:** Forward-looking roadmap, reviewed against the codebase at **v1.12.0 (1.12.0+17)** on 2026-12-31.
 > `suggestions.md` is an audit of already-implemented features through v1.11; this file is the plan for what comes next.
 
 ## How to read this
@@ -48,66 +48,18 @@ Audited in `suggestions.md` and confirmed in code:
 
 ---
 
-## Now — v1.12 "Foundations & small wins"
+## Shipped in v1.12
 
-Theme: tighten release discipline and ship small, self-contained UX fixes. All `S`, no new dependencies.
-
-### 1. PR check workflow — CI that runs analyze, format, tests
-- **Why now:** only `pages.yml` and `release.yml` exist; nothing runs checks on pull requests, so regressions merge silently.
-- **Scope:** new `.github/workflows/ci.yml` on `pull_request` + `push` to `main`: pin Flutter `3.50.1`, JDK 21,
-  create a dummy `.env` (`CLIENT_ID=ci`, `TOKEN_PROXY_URL=https://example.invalid`) because `.env` is a Flutter asset in `pubspec.yaml`,
-  then `flutter pub get`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, `flutter test`.
-- **Done when:** a PR shows the check run and it is green on `main`.
-- **Verified hooks:** `.github/workflows/` contents; `.env.example`; asset list in `pubspec.yaml`.
-
-### 2. Docs & metadata truth pass
-- **Why now:** `mkdocs.yml` still has `<your-org>` placeholders (`site_url`, `repo_name`, `repo_url`, social link); `AGENTS.md` "Current work" still describes the 1.11 draft PR; `docs/architecture.md` omits most current features; `README.md` feature list lags.
-- **Scope:** fix `mkdocs.yml` metadata to `involvex/nice-tw-tv`; refresh `AGENTS.md` "Current work" to v1.12; update `docs/architecture.md` and `README.md` feature lists;
-  add `docs/roadmap.md` that links to root `Roadmap.md` (mkdocs only serves `docs/`); point `suggestions.md` header at this roadmap as the source of truth.
-- **Done when:** `mkdocs build --strict` passes locally or in CI; no `<your-org>` left in `mkdocs.yml`.
-- **Verified hooks:** file contents above; `pages.yml` builds docs from `docs/` on every push to `main`.
-
-### 3. Release hygiene: tag v1.11.0
-- **Why now:** `pubspec.yaml` is `1.11.0+16` and `docs/changelog.md` has 1.11.0, but the latest git tag is `v1.10.0`.
-- **Scope:** tag `v1.11.0` on the merge commit so the release workflow publishes signed APKs (needs the repo signing secrets).
-- **Done when:** release workflow completes and the arm64 APK is ≤ 30 MB.
-
-### 4. Settings: reset to defaults
-- **Scope:** "Reset settings" action in the Backup section (`settings_screen.dart`) with confirmation; applies `const AppSettings(...)` defaults through `SettingsController.applySettings`.
-  Does not touch accounts, watch history, or layout profiles (state that in the dialog).
-- **Done when:** dialog → all settings return to defaults after restart; widget/unit test covers the reset mapping.
-- **Verified hooks:** `AppSettings` has a full default constructor; `SettingsController.applySettings` already persists every field.
-
-### 5. Settings: "Send test alert"
-- **Scope:** button in the Notifications section that calls `LocalPushService.show(...)` with a sample live alert so users can check the sound/vibration toggles from 1.9.
-  Respect the notification permission flow; show a SnackBar if permission is denied.
-- **Done when:** tapping the button posts a visible notification on Android (channel id follows the current sound/vibration flags).
-- **Verified hooks:** `LocalPushService.init()/show()`, `localPushServiceProvider`, versioned channel ids in `live_alert_channel_test.dart`.
-
-### 6. Chat: clear saved chat history
-- **Scope:** add `clear(channel)` / `clearAll()` to `ChatHistoryStore`; expose "Clear chat history" in the chat panel menu and/or Settings Chat section; reload current channel messages after clearing.
-- **Done when:** clearing empties persisted history (unit test) and the open chat panel shows no old messages.
-- **Verified hooks:** `chat_history_store.dart` currently only has `read`/`write`; no clear anywhere (`rg`).
-
-### 7. Chat: copy message text
-- **Scope:** turn the chat long-press into a small actions sheet with **Reply** and **Copy text** (keep reply as an option; add `semantics` custom action "Copy message").
-  Update `test/widget/chat_reply_long_press_test.dart` for the sheet. Copy uses `Clipboard.setData`.
-- **Done when:** long-press → Copy puts the raw message in the clipboard; reply flow still passes its widget test.
-- **Verified hooks:** `chat_panel.dart` `onLongPress` is wired to reply; `ChatMessageTile` builds semantics labels.
-
-### 8. Live cards: uptime label
-- **Scope:** show "Live 2h 14m" style uptime computed from `TwitchStream.startedAt` on live cards (home, following, category browse) and include it in the card's TalkBack label.
-- **Done when:** unit test covers the formatter (< 1 h, hours+minutes, days); widget test for the card label; analyzer clean.
-- **Verified hooks:** `startedAt` is parsed in `twitch_stream.dart`; cards already render `LIVE · viewers` in `home_screen.dart`.
-
-### 9. Settings: export via share sheet
-- **Scope:** the Backup section's Export already copies JSON to clipboard; add "Share…" as well using existing `share_plus`; keep clipboard import as is.
-- **Done when:** Export offers Share and clipboard; widget test mocks `SharePlus` (or verifies the button exists).
-- **Verified hooks:** `settings_export.dart` builds JSON; `share_plus` is already a dependency.
+- PR check workflow (`.github/workflows/ci.yml`)
+- Docs and metadata truth pass
+- Tagged `v1.11.0`
+- Settings: reset to defaults, send test alert, export via share sheet
+- Chat: clear saved history, copy message text
+- Live cards: uptime label
 
 ---
 
-## Next — v1.13 "Watch & Chat quality of life"
+## Now — v1.13 "Watch & Chat quality of life"
 
 Theme: the two most-used surfaces. All embed-compatible; one optional dependency.
 
@@ -250,4 +202,4 @@ Grounded in code/API limits — do not plan around these without new evidence:
 
 ---
 
-*Maintained alongside `suggestions.md` (archive). Baseline: v1.11.0.*
+*Maintained alongside `suggestions.md` (archive). Baseline: v1.12.0.*
