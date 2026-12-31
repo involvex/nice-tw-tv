@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -711,13 +712,46 @@ class ChatMessageTile extends StatelessWidget {
     final resolvedBadges = badges.resolveAll(message.badges);
     final cheerColor = theme.colorScheme.tertiary;
 
+    Future<void> copyMessage() async {
+      await Clipboard.setData(ClipboardData(text: message.message));
+    }
+
+    Future<void> showMessageActions() async {
+      HapticFeedback.selectionClick();
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) {
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onReply != null)
+                  ListTile(
+                    leading: const Icon(Icons.reply),
+                    title: const Text('Reply'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      onReply!();
+                    },
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.copy_outlined),
+                  title: const Text('Copy text'),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await copyMessage();
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
     final tile = InkWell(
-      onLongPress: onReply == null
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              onReply!();
-            },
+      onLongPress: showMessageActions,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -827,10 +861,21 @@ class ChatMessageTile extends StatelessWidget {
       ),
     );
 
+    final semanticsActions = <CustomSemanticsAction, VoidCallback>{
+      const CustomSemanticsAction(label: 'Copy message'): () {
+        copyMessage();
+      },
+    };
+    final reply = onReply;
+    if (reply != null) {
+      semanticsActions[const CustomSemanticsAction(label: 'Reply')] = reply;
+    }
+
     final labeled = Semantics(
       label: semanticsLabel,
       // One announcement per row — skip badge/emote image noise.
       excludeSemantics: true,
+      customSemanticsActions: semanticsActions,
       child: tile,
     );
 
