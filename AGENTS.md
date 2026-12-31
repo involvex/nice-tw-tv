@@ -563,7 +563,7 @@ flutter run
 
 ## Current work
 
-- Point at root `Roadmap.md`. `v1.11.0` is merged and tagged. Next batch is v1.12 "Foundations & small wins" (PR CI, docs truth pass, settings/chat small wins, live uptime). Ship via `cursor/*` draft PRs; do not commit to `main`.
+- Point at root `Roadmap.md`. v1.12 foundations are merged; release prep is `1.12.0+17`. After merge, tag `v1.12.0` so release CI can publish signed embed-only APKs. Next planned batch is v1.13 Watch & Chat quality of life.
 
 ---
 

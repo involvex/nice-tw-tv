@@ -22,7 +22,7 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 
 ## Features
 
-- Twitch frontpage: popular live streams + following feed + clips feed with infinite scroll
+- Twitch frontpage: popular live streams + following feed + clips feed with infinite scroll and live uptime on cards
 - Stream- and clip-card swipe shortcuts (watch / profile) with light haptics; chat long-press haptic; history swipe-to-remove with Undo
 - Card feed ↔ fullscreen autoplay swipe toggle
 - Search (live channels + categories), channel profiles (panels, schedule, clips)
@@ -31,12 +31,12 @@ Modern Android-first Twitch client built with Flutter. Clean-room implementation
 - Playback handoff when a stream/VOD ends (similar live / next archive + optional auto-advance)
 - Android + iOS Picture-in-Picture (embed player) + mini player
 - Per-streamer layout profiles (chat placement, density, split ratio, player, accent/quality)
-- IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, and cheer highlighting
+- IRC chat with reconnect, badges, replies, USERNOTICE moments, mention highlight, cheer highlighting, copy message, and clear saved history
 - BTTV / FFZ / 7TV emotes + live 7TV set updates
 - Emote autocomplete and tabbed emote picker with search
-- Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles (optional remote FCM via worker)
+- Live alerts: poll + EventSub WebSocket + local OS notifications with sound/vibration toggles and a test alert (optional remote FCM via worker)
 - Light / dark / high-contrast / system themes with accent customization
-- Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher
+- Twitch OAuth (redirect `https://twitch.tv/login`) with multi-account switcher, settings share, and reset to defaults
 - Screen reader labels on chat rows, watch controls, and stream/clip cards, plus Watch / Profile custom actions on those cards
 
 ## Support

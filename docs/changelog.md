@@ -10,6 +10,20 @@ All notable changes to Nice TV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-31
+
+### Added
+- Pull request CI that runs format, analyze, and tests
+- Reset settings to defaults without touching accounts, watch history, or layout profiles
+- Send test alert so live-alert sound and vibration toggles can be checked on device
+- Share settings export JSON through the system share sheet
+- Clear saved chat history from Settings or the chat composer
+- Chat long-press actions for Reply and Copy text, plus a Copy message TalkBack action
+- Live card uptime labels such as Live 2h 14m, including the TalkBack label
+
+### Changed
+- Docs metadata, architecture, and feature lists now match the involvex/nice-tw-tv repo and v1.11+ features
+
 ## [1.11.0] - 2026-12-30
 
 ### Added

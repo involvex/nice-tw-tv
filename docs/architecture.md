@@ -41,18 +41,18 @@ test/
 └── widget_test.dart             # Smoke widget test
 ```
 
-## Current features (through v1.11)
+## Current features (through v1.12)
 
-- Frontpage live, following, and clips feeds with infinite scroll, sort/filter, language, hide-mature, and category chips
+- Frontpage live, following, and clips feeds with infinite scroll, sort/filter, language, hide-mature, category chips, and live uptime
 - Category browse and category autoplay (`/category/:id`, `/category/:id/autoplay`)
 - Search (live channels + categories) with recent-search history
 - Channel profiles: panels, schedule, clips, similar streams, follow/unfollow, share
 - Watch via Twitch embed (default) or experimental native HLS; quality, speed, theater mode, chat placement, layout profiles
 - VOD shelf, chapters, resume, continue watching, playback handoff, mini player, Android + iOS PiP
 - History screen with search and swipe-to-remove
-- IRC chat: badges, replies, user cards, search, blocks, timeout/ban, persisted history, emotes, 7TV live updates
-- Notifications: poll + EventSub, local OS alerts with sound/vibration, quiet hours, mutes, inbox
-- Multi-account switcher, settings export/import, high-contrast theme
+- IRC chat: badges, replies, copy text, user cards, search, blocks, timeout/ban, persisted history with clear, emotes, 7TV live updates
+- Notifications: poll + EventSub, local OS alerts with sound/vibration, quiet hours, mutes, inbox, test alert
+- Multi-account switcher, settings export/import/share, reset to defaults, high-contrast theme
 - Card gestures and screen-reader labels/custom actions
 
 ## Layers
