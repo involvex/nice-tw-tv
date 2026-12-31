@@ -388,18 +388,21 @@ class EmoteSegment extends ChatSegment {
 /// Parsed subset of Twitch IRC `ROOMSTATE` tags.
 class RoomState {
   const RoomState({
-    this.slow = false,
+    this.slowSeconds = 0,
     this.followersOnly = false,
     this.followerOnlyMinutes = 0,
     this.subscribersOnly = false,
     this.emotesOnly = false,
   });
 
-  final bool slow;
+  /// Seconds between messages when slow mode is on; 0 means off.
+  final int slowSeconds;
   final bool followersOnly;
   final int followerOnlyMinutes;
   final bool subscribersOnly;
   final bool emotesOnly;
+
+  bool get slow => slowSeconds > 0;
 
   bool get anyRestriction =>
       slow || followersOnly || subscribersOnly || emotesOnly;
@@ -413,8 +416,9 @@ class RoomState {
     }
 
     final followRaw = tags['followers-only'];
+    final slowRaw = int.tryParse(tags['slow'] ?? '') ?? 0;
     return RoomState(
-      slow: enabled('slow'),
+      slowSeconds: slowRaw > 0 ? slowRaw : 0,
       followersOnly: enabled('followers-only'),
       followerOnlyMinutes: (int.tryParse(followRaw ?? '') ?? 0).clamp(
         0,

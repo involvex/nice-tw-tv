@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
@@ -7,10 +9,12 @@ import 'package:go_router/go_router.dart';
 import 'package:nice_tv/features/auth/data/auth_repository.dart';
 import 'package:nice_tv/features/chat/data/badge_catalog.dart';
 import 'package:nice_tv/features/chat/data/chat_client.dart';
+import 'package:nice_tv/features/chat/data/chat_composer_limits.dart';
 import 'package:nice_tv/features/chat/data/chat_search.dart';
 import 'package:nice_tv/features/chat/data/irc_message.dart';
 import 'package:nice_tv/features/chat/presentation/user_card_sheet.dart';
 import 'package:nice_tv/features/emotes/data/emote.dart';
+import 'package:nice_tv/features/emotes/data/emote_recents_store.dart';
 import 'package:nice_tv/features/emotes/data/seventv_events.dart';
 import 'package:nice_tv/features/settings/data/settings_controller.dart';
 
@@ -43,6 +47,8 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
   var _searching = false;
   var _pinnedToBottom = true;
   var _unreadWhileScrolled = false;
+  Timer? _slowTimer;
+  var _slowRemaining = 0;
 
   static const _pinThreshold = 80.0;
 
@@ -66,6 +72,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
       ..dispose();
     _focus.dispose();
     _searchController.dispose();
+    _slowTimer?.cancel();
     super.dispose();
   }
 
@@ -113,7 +120,7 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
     final match = RegExp(r'(?:^|\s)(:?\w+)$').firstMatch(text);
     if (match == null) return;
     final start = match.start == 0 ? 0 : match.start + 1;
-    final next = '${text.substring(0, start)}${emote.name} ';
+    final next = clampChatMessage('${text.substring(0, start)}${emote.name} ');
     _input
       ..text = next
       ..selection = TextSelection.collapsed(offset: next.length);
@@ -121,8 +128,30 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
     _focus.requestFocus();
   }
 
+  void _startSlowCooldown(int seconds) {
+    _slowTimer?.cancel();
+    if (seconds <= 0) {
+      setState(() => _slowRemaining = 0);
+      return;
+    }
+    setState(() => _slowRemaining = seconds);
+    _slowTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_slowRemaining <= 1) {
+        timer.cancel();
+        setState(() => _slowRemaining = 0);
+      } else {
+        setState(() => _slowRemaining -= 1);
+      }
+    });
+  }
+
   void _send() {
-    final text = _input.text.trim();
+    if (_slowRemaining > 0) return;
+    final text = clampChatMessage(_input.text.trim());
     if (text.isEmpty) return;
     final parent = _replyingTo;
     ref
@@ -144,6 +173,19 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
       _suggestions = [];
       _replyingTo = null;
     });
+    final slowSeconds = ref.read(chatControllerProvider).roomState.slowSeconds;
+    if (slowSeconds > 0) {
+      _startSlowCooldown(slowSeconds);
+    }
+    final catalog = ref
+        .read(channelEmotesControllerProvider(widget.broadcasterId ?? ''))
+        .value;
+    if (catalog != null) {
+      // ignore: discarded_futures
+      ref
+          .read(emoteRecentsControllerProvider.notifier)
+          .recordFromMessage(text, catalog);
+    }
   }
 
   void _startReply(ChatMessage message) {
@@ -225,11 +267,14 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
     final catalog = emotesAsync.value ?? EmoteCatalog();
     final badges = badgesAsync.value ?? BadgeCatalog();
     final loggedIn = auth?.isLoggedIn == true;
-    final canSend = chat.canSend;
+    final coolingDown = _slowRemaining > 0;
+    final canSend = chat.canSend && !coolingDown;
     final hint = !loggedIn
         ? 'Sign in to chat'
         : !chat.connected
         ? 'Waiting for connection…'
+        : coolingDown
+        ? 'Slow mode: wait ${_slowRemaining}s'
         : _replyingTo != null
         ? 'Reply to ${_replyingTo!.displayName}'
         : 'Send a message';
@@ -305,7 +350,12 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
               spacing: 6,
               runSpacing: 4,
               children: [
-                if (chat.roomState.slow) _RoomBadge(label: 'Slow mode'),
+                if (chat.roomState.slow)
+                  _RoomBadge(
+                    label: coolingDown
+                        ? 'Slow mode ${_slowRemaining}s'
+                        : 'Slow mode ${chat.roomState.slowSeconds}s',
+                  ),
                 if (chat.roomState.followersOnly)
                   _RoomBadge(label: 'Followers-only'),
                 if (chat.roomState.subscribersOnly)
@@ -458,19 +508,20 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                 ),
                 IconButton(
                   tooltip: 'Emotes',
-                  onPressed: canSend ? () => _openEmotePicker(catalog) : null,
+                  onPressed: chat.canSend
+                      ? () => _openEmotePicker(catalog)
+                      : null,
                   icon: const Icon(Icons.emoji_emotions_outlined),
                 ),
                 Expanded(
-                  child: TextField(
+                  child: ChatComposerField(
                     controller: _input,
                     focusNode: _focus,
-                    enabled: canSend,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) {
+                    enabled: chat.canSend,
+                    hintText: hint,
+                    onSubmitted: () {
                       if (canSend) _send();
                     },
-                    decoration: InputDecoration(hintText: hint, isDense: true),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -480,10 +531,10 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
                     child: const Text('Sign in'),
                   )
                 else
-                  IconButton.filled(
-                    tooltip: 'Send message',
-                    onPressed: canSend ? _send : null,
-                    icon: const Icon(Icons.send),
+                  ChatSendButton(
+                    enabled: canSend,
+                    cooldownSeconds: _slowRemaining,
+                    onPressed: _send,
                   ),
               ],
             ),
@@ -500,39 +551,119 @@ class _ChatPanelState extends ConsumerState<ChatPanel> {
       builder: (context) => EmotePickerSheet(catalog: catalog),
     );
     if (selected == null) return;
-    final next = '${_input.text}${selected.name} ';
+    final next = clampChatMessage('${_input.text}${selected.name} ');
     _input
       ..text = next
       ..selection = TextSelection.collapsed(offset: next.length);
   }
 }
 
-class EmotePickerSheet extends StatefulWidget {
+/// Send control that disables itself and shows remaining slow-mode seconds.
+class ChatSendButton extends StatelessWidget {
+  const ChatSendButton({
+    super.key,
+    required this.enabled,
+    required this.onPressed,
+    this.cooldownSeconds = 0,
+  });
+
+  final bool enabled;
+  final int cooldownSeconds;
+  final VoidCallback onPressed;
+
+  String get semanticsLabel => cooldownSeconds > 0
+      ? 'Wait $cooldownSeconds seconds to send'
+      : 'Send message';
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: IconButton.filled(
+        tooltip: semanticsLabel,
+        onPressed: enabled ? onPressed : null,
+        icon: cooldownSeconds > 0
+            ? Text(
+                '$cooldownSeconds',
+                style: Theme.of(context).textTheme.labelLarge,
+              )
+            : const Icon(Icons.send),
+      ),
+    );
+  }
+}
+
+/// Chat draft field with Twitch's 500-character cap and a remaining-count
+/// once the draft is longer than 400 characters.
+class ChatComposerField extends StatelessWidget {
+  const ChatComposerField({
+    super.key,
+    required this.controller,
+    required this.enabled,
+    required this.hintText,
+    this.focusNode,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final bool enabled;
+  final String hintText;
+  final VoidCallback? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final length = value.text.length;
+        final remaining = chatCharsRemaining(length);
+        final showCounter = chatCounterVisible(length);
+        return TextField(
+          controller: controller,
+          focusNode: focusNode,
+          enabled: enabled,
+          maxLength: kChatMaxLength,
+          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => onSubmitted?.call(),
+          decoration: InputDecoration(
+            hintText: hintText,
+            isDense: true,
+            counterText: showCounter ? '$remaining' : '',
+            semanticCounterText: showCounter
+                ? '$remaining characters remaining'
+                : '',
+          ),
+        );
+      },
+    );
+  }
+}
+
+class EmotePickerSheet extends ConsumerStatefulWidget {
   const EmotePickerSheet({super.key, required this.catalog});
 
   final EmoteCatalog catalog;
 
   @override
-  State<EmotePickerSheet> createState() => _EmotePickerSheetState();
+  ConsumerState<EmotePickerSheet> createState() => _EmotePickerSheetState();
 }
 
-class _EmotePickerSheetState extends State<EmotePickerSheet>
+class _EmotePickerSheetState extends ConsumerState<EmotePickerSheet>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _search = TextEditingController();
 
-  static const _providers = <(EmoteProvider?, String)>[
-    (null, 'All'),
-    (EmoteProvider.twitch, 'Twitch'),
-    (EmoteProvider.bttv, 'BTTV'),
-    (EmoteProvider.ffz, 'FFZ'),
-    (EmoteProvider.sevenTv, '7TV'),
-  ];
+  static const _tabCount = 7;
 
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: _providers.length, vsync: this);
+    _tabs = TabController(length: _tabCount, vsync: this);
     _search.addListener(() => setState(() {}));
   }
 
@@ -543,8 +674,39 @@ class _EmotePickerSheetState extends State<EmotePickerSheet>
     super.dispose();
   }
 
+  List<Emote> _filtered(List<Emote> source) {
+    final query = _search.text.trim().toLowerCase();
+    if (query.isEmpty) return source;
+    return source
+        .where((emote) => emote.name.toLowerCase().contains(query))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final recentsState = ref.watch(emoteRecentsControllerProvider);
+    final recents = _filtered(
+      emotesForKeys(widget.catalog, recentsState.recents),
+    );
+    final favorites = _filtered(
+      emotesForKeys(widget.catalog, recentsState.favorites),
+    );
+
+    Widget grid(List<Emote> emotes, ScrollController scrollController) {
+      return _EmoteGrid(
+        emotes: emotes,
+        controller: scrollController,
+        isFavorite: recentsState.isFavorite,
+        onSelect: (emote) => Navigator.pop(context, emote),
+        onToggleFavorite: (emote) {
+          // ignore: discarded_futures
+          ref
+              .read(emoteRecentsControllerProvider.notifier)
+              .toggleFavorite(emote);
+        },
+      );
+    }
+
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.6,
@@ -574,21 +736,54 @@ class _EmotePickerSheetState extends State<EmotePickerSheet>
             TabBar(
               controller: _tabs,
               isScrollable: true,
-              tabs: [for (final entry in _providers) Tab(text: entry.$2)],
+              tabs: const [
+                Tab(text: 'Recent'),
+                Tab(text: 'Favorites'),
+                Tab(text: 'All'),
+                Tab(text: 'Twitch'),
+                Tab(text: 'BTTV'),
+                Tab(text: 'FFZ'),
+                Tab(text: '7TV'),
+              ],
             ),
             Expanded(
               child: TabBarView(
                 controller: _tabs,
                 children: [
-                  for (final entry in _providers)
-                    _EmoteGrid(
-                      emotes: widget.catalog.filter(
-                        provider: entry.$1,
-                        query: _search.text,
-                      ),
-                      controller: scrollController,
-                      onSelect: (emote) => Navigator.pop(context, emote),
+                  grid(recents, scrollController),
+                  grid(favorites, scrollController),
+                  grid(
+                    widget.catalog.filter(query: _search.text),
+                    scrollController,
+                  ),
+                  grid(
+                    widget.catalog.filter(
+                      provider: EmoteProvider.twitch,
+                      query: _search.text,
                     ),
+                    scrollController,
+                  ),
+                  grid(
+                    widget.catalog.filter(
+                      provider: EmoteProvider.bttv,
+                      query: _search.text,
+                    ),
+                    scrollController,
+                  ),
+                  grid(
+                    widget.catalog.filter(
+                      provider: EmoteProvider.ffz,
+                      query: _search.text,
+                    ),
+                    scrollController,
+                  ),
+                  grid(
+                    widget.catalog.filter(
+                      provider: EmoteProvider.sevenTv,
+                      query: _search.text,
+                    ),
+                    scrollController,
+                  ),
                 ],
               ),
             ),
@@ -604,11 +799,15 @@ class _EmoteGrid extends StatelessWidget {
     required this.emotes,
     required this.controller,
     required this.onSelect,
+    required this.onToggleFavorite,
+    required this.isFavorite,
   });
 
   final List<Emote> emotes;
   final ScrollController controller;
   final ValueChanged<Emote> onSelect;
+  final ValueChanged<Emote> onToggleFavorite;
+  final bool Function(Emote emote) isFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -626,11 +825,35 @@ class _EmoteGrid extends StatelessWidget {
       itemCount: emotes.length,
       itemBuilder: (context, index) {
         final emote = emotes[index];
-        return InkWell(
-          onTap: () => onSelect(emote),
-          child: Tooltip(
-            message: emote.name,
-            child: CachedNetworkImage(imageUrl: emote.url),
+        final favorite = isFavorite(emote);
+        return Semantics(
+          button: true,
+          label: favorite ? '${emote.name}, favorite' : emote.name,
+          customSemanticsActions: {
+            CustomSemanticsAction(
+              label: favorite ? 'Remove favorite' : 'Add favorite',
+            ): () =>
+                onToggleFavorite(emote),
+          },
+          child: InkWell(
+            onTap: () => onSelect(emote),
+            onLongPress: () => onToggleFavorite(emote),
+            child: Tooltip(
+              message: favorite
+                  ? '${emote.name} (favorite, long-press to unstar)'
+                  : '${emote.name} (long-press to favorite)',
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CachedNetworkImage(imageUrl: emote.url),
+                  if (favorite)
+                    const Align(
+                      alignment: Alignment.topRight,
+                      child: Icon(Icons.star, size: 12, color: Colors.amber),
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },

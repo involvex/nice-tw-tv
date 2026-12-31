@@ -12,6 +12,7 @@ void main() {
         'emote-only': '1',
       });
       expect(state.slow, isTrue);
+      expect(state.slowSeconds, 30);
       expect(state.followersOnly, isTrue);
       expect(state.followerOnlyMinutes, 5);
       expect(state.subscribersOnly, isTrue);
@@ -26,6 +27,7 @@ void main() {
         'emote-only': '0',
       });
       expect(state.slow, isFalse);
+      expect(state.slowSeconds, 0);
       expect(state.followersOnly, isFalse);
       expect(state.followerOnlyMinutes, 0);
       expect(state.subscribersOnly, isFalse);
@@ -35,6 +37,7 @@ void main() {
     test('handles empty tags', () {
       final state = RoomState.fromIrcTags({});
       expect(state.slow, isFalse);
+      expect(state.slowSeconds, 0);
       expect(state.followersOnly, isFalse);
       expect(state.subscribersOnly, isFalse);
       expect(state.emotesOnly, isFalse);
